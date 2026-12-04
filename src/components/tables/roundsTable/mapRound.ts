@@ -1,4 +1,4 @@
-import { eventConstants, matchUpStatusConstants } from 'tods-competition-factory';
+import { eventConstants, matchUpStatusConstants } from 'competition-factory';
 import { normalizeDiacritics } from 'normalize-text';
 
 const { TEAM } = eventConstants;

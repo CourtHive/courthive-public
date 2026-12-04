@@ -53,7 +53,7 @@ export default function viteConfig({ mode }: { mode: string }) {
         // TournamentList.svelte under rolldown); an explicit alias is processed
         // by vite core for every import, sidestepping that bug.
         src: path.resolve(__dirname, 'src'),
-        'tods-competition-factory': path.resolve(__dirname, 'node_modules/tods-competition-factory'),
+        'competition-factory': path.resolve(__dirname, 'node_modules/competition-factory'),
       },
     },
     optimizeDeps: {
