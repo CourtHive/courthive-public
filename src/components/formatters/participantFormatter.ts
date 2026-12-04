@@ -1,4 +1,4 @@
-import { genderConstants, participantConstants } from 'tods-competition-factory';
+import { genderConstants, participantConstants } from 'competition-factory';
 import { renderParticipant } from 'courthive-components';
 import { isFunction, isObject } from 'src/functions/typeof';
 

@@ -6,7 +6,7 @@
   "policy": {
     "name": "BASIC",
     "version": "1.0",
-    "source": "tods-competition-factory POLICY_RANKING_POINTS_BASIC"
+    "source": "competition-factory POLICY_RANKING_POINTS_BASIC"
   },
   "asOfDate": "2026-06-03",
   "generatedAt": "2026-06-03T17:06:12.439Z",

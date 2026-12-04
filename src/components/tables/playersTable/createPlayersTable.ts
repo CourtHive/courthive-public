@@ -1,6 +1,6 @@
 import { participantSorter } from 'src/common/sorters/participantSorter';
+import { eventConstants, fixtures } from 'competition-factory';
 import { TabulatorFull as Tabulator } from 'tabulator-tables';
-import { eventConstants, fixtures } from 'tods-competition-factory';
 import { buildRosterGrid, groupByGender } from './rosterGrid';
 import { destroyTable } from 'src/components/destroyTable';
 import { renderParticipant } from 'courthive-components';

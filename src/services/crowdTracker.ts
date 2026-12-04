@@ -30,7 +30,7 @@ export interface CrowdTrackerSession {
    * because the crowdTracker doesn't introspect it — the shell's
    * `setState` rehydrates the engine from whatever shape was
    * originally serialized. This avoids cross-package type coupling
-   * between `courthive-components` and `tods-competition-factory`,
+   * between `courthive-components` and `competition-factory`,
    * which have slightly different `MatchUp` shapes at the type level.
    */
   matchUp: unknown;

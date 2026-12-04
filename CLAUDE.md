@@ -27,7 +27,7 @@ gets none, so land work by PR.
 
 ## Project Overview
 
-Public-facing web app for the CourtHive platform. Vanilla TypeScript — no framework — with a few Svelte components (scorecard). Consumes the **published** `courthive-components` and `@courthive/provider-config` packages plus `tods-competition-factory` for queries/types.
+Public-facing web app for the CourtHive platform. Vanilla TypeScript — no framework — with a few Svelte components (scorecard). Consumes the **published** `courthive-components` and `@courthive/provider-config` packages plus `competition-factory` for queries/types.
 
 Originally a read-only tournament viewer, it has grown well beyond viewing. It now covers:
 
@@ -144,7 +144,7 @@ Public registration UI: the tournament Info tab shows a CTA (`registrationButton
 
 | Package | Purpose |
 |---|---|
-| `tods-competition-factory` | Tournament data queries and type definitions |
+| `competition-factory` | Tournament data queries and type definitions |
 | `courthive-components` | Shared UI (HiveID login, scoring shell, inline scoring, ladder chart, venue cards, menu) |
 | `@courthive/provider-config` | Provider config types + scoring-launch resolution (`DEFAULT_SCORING_LAUNCH`, `resolveScoringLaunchUrl`) |
 | `navigo` | Hash-based SPA router |

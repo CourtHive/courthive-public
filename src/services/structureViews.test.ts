@@ -1,5 +1,5 @@
-import { drawDefinitionConstants, mocksEngine, tournamentEngine } from 'tods-competition-factory';
 import { ROUNDS_COLUMNS, ROUNDS_STATS, ROUNDS_TABLE } from 'src/common/constants/baseConstants';
+import { drawDefinitionConstants, mocksEngine, tournamentEngine } from 'competition-factory';
 import { hasStatsView, resolveStructureView } from './structureViews';
 import { describe, expect, it } from 'vitest';
 import { defined } from 'src/test/defined';

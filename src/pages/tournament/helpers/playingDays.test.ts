@@ -1,5 +1,5 @@
 import { eventPlayingDates, formatPlayingDays, heroPlayingDayItems, playingDaysText } from './playingDays';
-import { mocksEngine, tournamentEngine } from 'tods-competition-factory';
+import { mocksEngine, tournamentEngine } from 'competition-factory';
 import { describe, expect, it } from 'vitest';
 import { defined } from 'src/test/defined';
 

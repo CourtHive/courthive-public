@@ -1,6 +1,6 @@
 import { roundGroupingHeader, textGroupingHeader } from './roundGroupingHeader';
 import { headerSortElement } from 'src/common/sorters/headerSortElement';
-import { drawDefinitionConstants } from 'tods-competition-factory';
+import { drawDefinitionConstants } from 'competition-factory';
 import { TabulatorFull as Tabulator } from 'tabulator-tables';
 import { destroyTable } from 'src/components/destroyTable';
 import { getRoundsColumns } from './getRoundsColumns';
