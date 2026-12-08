@@ -16,6 +16,7 @@ import { prefetchScoringLaunch } from 'src/services/scoringLaunch';
 import { withLiveRelayScores } from 'src/services/liveRelayScores';
 import { resolveStructureView } from 'src/services/structureViews';
 import { getRoundDisplayOptions } from './renderRoundOptions';
+import { targetStructureIndex } from './targetStructureIndex';
 import { fitBracketWidth } from 'src/services/bracketWidth';
 import { escapeHtml } from 'src/functions/escapeHtml';
 import { context } from 'src/common/context';
@@ -520,9 +521,7 @@ export function renderEvent({
         if (!liveScoringActive) renderSelectedStructure(currentStructureIndex);
       };
 
-      const initialStructureIndex = targetStructureId
-        ? Math.max(flight.structures?.findIndex((s) => s.structureId === targetStructureId) ?? -1, 0)
-        : currentStructureIndex;
+      const initialStructureIndex = targetStructureIndex(flight.structures, targetStructureId, currentStructureIndex);
       // consume after use so subsequent renders use currentStructureIndex
       targetStructureId = undefined;
 
