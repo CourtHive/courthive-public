@@ -57,6 +57,14 @@ export function buildScheduleCellMenuModel(matchUp: any): ScheduleCellMenuModel 
 }
 
 /**
+ * The structure the draw view shows a matchUp in. A round robin's matchUp (a group's matchUp, a TEAM dual or one of
+ * its tie lines) is hydrated with its group's `structureId`; the draw view lists the round robin by its container.
+ */
+export function drawStructureIdOf(matchUp: any): string | undefined {
+  return matchUp?.containerStructureId ?? matchUp?.structureId;
+}
+
+/**
  * Navigate to the matchUp inside its draw, stashing a focus so the bracket
  * scrolls to it and pulses once rendered. No-op (returns false) when the
  * matchUp cannot be addressed.
@@ -68,7 +76,7 @@ export function navigateToMatchUpInDraw({ tournamentId, matchUp }: { tournamentI
     tournamentId,
     eventId: matchUp.eventId,
     drawId: matchUp.drawId,
-    structureId: matchUp.structureId,
+    structureId: drawStructureIdOf(matchUp),
   });
   return true;
 }

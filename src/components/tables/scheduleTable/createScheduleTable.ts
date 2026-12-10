@@ -5,7 +5,7 @@ import {
   DEFAULT_SCHEDULE_CELL_CONFIG,
 } from 'courthive-components';
 import { computeScheduleSearch, shouldShowActiveStrip } from './scheduleGridState';
-import { scheduleGovernor, factoryConstants } from 'tods-competition-factory';
+import { scheduleGovernor, factoryConstants } from 'competition-factory';
 import { dropDownButton } from 'src/components/buttons/dropDownButton';
 import { searchInput } from 'src/components/controlBar/searchInput';
 import { removeAllChildNodes } from 'src/services/dom/transformers';

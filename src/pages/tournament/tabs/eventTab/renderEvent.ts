@@ -1,9 +1,9 @@
 import { buildRoundChips, isRoundSelectable, resolveInitialRoundNumber } from 'src/services/roundChips';
 import { installMobileBracketLayout, type RoundSelection } from 'src/services/mobileBracketLayout';
 import { filterRoundMatchUps, normalizeSearch } from 'src/common/filters/participantMatch';
-import { drawsGovernor, drawDefinitionConstants, tools } from 'tods-competition-factory';
 import { createRoundsTable } from 'src/components/tables/roundsTable/createRoundsTable';
 import { createStatsTable } from 'src/components/tables/statsTable/createStatsTable';
+import { drawsGovernor, drawDefinitionConstants, tools } from 'competition-factory';
 import { createCrowdShareHub, trackToggleCopy } from 'src/services/crowdShare';
 import { getDrawData, getEventData } from 'src/services/api/tournamentsApi';
 import { openScoringLaunchMenu } from 'src/components/scoringLaunchMenu';
@@ -16,6 +16,7 @@ import { prefetchScoringLaunch } from 'src/services/scoringLaunch';
 import { withLiveRelayScores } from 'src/services/liveRelayScores';
 import { resolveStructureView } from 'src/services/structureViews';
 import { getRoundDisplayOptions } from './renderRoundOptions';
+import { targetStructureIndex } from './targetStructureIndex';
 import { fitBracketWidth } from 'src/services/bracketWidth';
 import { escapeHtml } from 'src/functions/escapeHtml';
 import { context } from 'src/common/context';
@@ -520,9 +521,7 @@ export function renderEvent({
         if (!liveScoringActive) renderSelectedStructure(currentStructureIndex);
       };
 
-      const initialStructureIndex = targetStructureId
-        ? Math.max(flight.structures?.findIndex((s) => s.structureId === targetStructureId) ?? -1, 0)
-        : currentStructureIndex;
+      const initialStructureIndex = targetStructureIndex(flight.structures, targetStructureId, currentStructureIndex);
       // consume after use so subsequent renders use currentStructureIndex
       targetStructureId = undefined;
 

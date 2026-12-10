@@ -108,14 +108,14 @@ mode.
 
 ## Key Dependencies
 
-| Package                                                                      | Purpose                                             |
-| ---------------------------------------------------------------------------- | --------------------------------------------------- |
-| [tods-competition-factory](https://github.com/CourtHive/competition-factory) | Tournament data queries and types                   |
-| [courthive-components](https://github.com/CourtHive/courthive-components)    | Shared UI (HiveID login, scoring, charts, cards)    |
-| `@courthive/provider-config`                                                 | Provider configuration types and scoring-app launch |
-| [navigo](https://github.com/krasimir/navigo)                                 | Hash-based SPA router                               |
-| [tabulator-tables](http://tabulator.info/)                                   | Data tables                                         |
-| [socket.io-client](https://socket.io/)                                       | Real-time server communication                      |
+| Package                                                                   | Purpose                                             |
+| ------------------------------------------------------------------------- | --------------------------------------------------- |
+| [competition-factory](https://github.com/CourtHive/competition-factory)   | Tournament data queries and types                   |
+| [courthive-components](https://github.com/CourtHive/courthive-components) | Shared UI (HiveID login, scoring, charts, cards)    |
+| `@courthive/provider-config`                                              | Provider configuration types and scoring-app launch |
+| [navigo](https://github.com/krasimir/navigo)                              | Hash-based SPA router                               |
+| [tabulator-tables](http://tabulator.info/)                                | Data tables                                         |
+| [socket.io-client](https://socket.io/)                                    | Real-time server communication                      |
 
 ## License
 

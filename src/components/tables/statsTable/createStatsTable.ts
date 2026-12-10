@@ -4,7 +4,7 @@ import { mapParticipantResults } from './mapParticipantResults';
 import { TabulatorFull as Tabulator } from 'tabulator-tables';
 import { orderSorter } from 'src/common/sorters/orderSorter';
 import { destroyTable } from 'src/components/destroyTable';
-import { drawsGovernor } from 'tods-competition-factory';
+import { drawsGovernor } from 'competition-factory';
 import { getStatsColumns } from './getStatsColumns';
 
 export async function createStatsTable({ drawId, structureId, eventData, participants = [] }) {
