@@ -1,4 +1,4 @@
-import { mocksEngine, tournamentEngine } from 'tods-competition-factory';
+import { mocksEngine, tournamentEngine } from 'competition-factory';
 
 /**
  * Hermetic fixture builder for courthive-public e2e tests.

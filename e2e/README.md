@@ -3,7 +3,7 @@
 Hermetic end-to-end tests for the public tournament viewer. The app is a pure
 read-only API consumer, so these tests **never touch a real server**: every
 `/factory/*` and `/provider/*` request is intercepted with `page.route` and
-fulfilled from fixtures generated in-process by `tods-competition-factory`'s
+fulfilled from fixtures generated in-process by `competition-factory`'s
 `mocksEngine`. No CFS, Redis, or Postgres required.
 
 ## Running
@@ -32,7 +32,7 @@ parallel jobs:
 Both jobs first strip the `link:` overrides from `pnpm-workspace.yaml` (and the
 lockfile) so the runner installs the **published** factory / courthive-components
 / provider-config instead of dangling sibling symlinks. One consequence: the e2e
-fixtures exercise the published `tods-competition-factory` on CI, vs the locally
+fixtures exercise the published `competition-factory` on CI, vs the locally
 linked copy in dev — keep fixture usage to stable query/mocks APIs.
 
 ## Layout

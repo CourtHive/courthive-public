@@ -186,7 +186,7 @@ overrides:
   typescript: 6.0.3
   '@courthive/provider-config': link:../provider-config
   courthive-components: link:../courthive-components
-  tods-competition-factory: link:../factory/packages/competition-factory
+  competition-factory: link:../factory/packages/competition-factory
 
 importers:
 
@@ -198,6 +198,9 @@ importers:
       axios:
         specifier: 1.21.1
         version: 1.21.1(debug@4.4.3(supports-color@7.2.0))(supports-color@7.2.0)
+      competition-factory:
+        specifier: link:../factory/packages/competition-factory
+        version: link:../factory/packages/competition-factory
       courthive-components:
         specifier: link:../courthive-components
         version: link:../courthive-components
@@ -231,9 +234,6 @@ importers:
       tippy.js:
         specifier: 6.3.7
         version: 6.3.7
-      tods-competition-factory:
-        specifier: link:../factory/packages/competition-factory
-        version: link:../factory/packages/competition-factory
     devDependencies:
       '@commitlint/cli':
         specifier: 21.2.4
