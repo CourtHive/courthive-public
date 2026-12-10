@@ -73,8 +73,8 @@
   "dependencies": {
     "@courthive/provider-config": "1.2.0",
     "axios": "1.21.1",
-    "competition-factory": "7.51.0",
-    "courthive-components": "7.24.1",
+    "competition-factory": "8.0.0",
+    "courthive-components": "8.0.0",
     "d3-selection": "3.0.1",
     "dayjs": "1.11.23",
     "dompurify": "^3.4.16",
