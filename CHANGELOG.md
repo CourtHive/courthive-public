@@ -1,5 +1,16 @@
 # Changelog
 
+## [2.0.0](https://github.com/CourtHive/courthive-public/compare/v1.23.11...v2.0.0) (2026-12-10)
+
+
+### ⚠ BREAKING CHANGES
+
+* migrate to competition-factory 8.0.0 ([#803](https://github.com/CourtHive/courthive-public/issues/803))
+
+### Features
+
+* migrate to competition-factory 8.0.0 ([#803](https://github.com/CourtHive/courthive-public/issues/803)) ([9acbb62](https://github.com/CourtHive/courthive-public/commit/9acbb620c7506287547b99e82cfab49c41bb5bcf))
+
 ## [1.23.11](https://github.com/CourtHive/courthive-public/compare/v1.23.10...v1.23.11) (2026-11-28)
 
 
