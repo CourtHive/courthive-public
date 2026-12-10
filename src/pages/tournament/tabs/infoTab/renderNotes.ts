@@ -44,12 +44,16 @@ export function stripColorDeclarations(styleText?: string): string {
  * that callers append as-is; re-serialising to a string and parsing it again is what mutation XSS
  * exploits. The readability rules below then run on its output: no inline colour, no legacy
  * colour attributes, links open in a new tab.
+ *
+ * DOMPurify returns null when the markup parses to no document body; that is treated as empty
+ * notes, so callers always get a fragment.
  */
 export function sanitizeProviderNotes(html?: string): DocumentFragment {
-  const fragment = DOMPurify.sanitize(html ?? '', {
-    RETURN_DOM_FRAGMENT: true,
-    FORBID_TAGS: FORBIDDEN_TAGS,
-  });
+  const fragment =
+    DOMPurify.sanitize(html ?? '', {
+      RETURN_DOM_FRAGMENT: true,
+      FORBID_TAGS: FORBIDDEN_TAGS,
+    }) ?? document.createDocumentFragment();
 
   fragment.querySelectorAll('*').forEach((element) => {
     const style = stripColorDeclarations(element.getAttribute('style') ?? undefined);

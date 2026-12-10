@@ -1,5 +1,5 @@
-import { tournamentEngine } from 'tods-competition-factory';
 import { hasStatsView } from 'src/services/structureViews';
+import { tournamentEngine } from 'competition-factory';
 import { isFunction } from 'src/functions/typeof';
 import { t } from 'src/i18n/i18n';
 

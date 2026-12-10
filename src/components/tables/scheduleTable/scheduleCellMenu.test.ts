@@ -9,7 +9,7 @@ vi.mock('src/router/router', () => ({ navigateToTournamentPath: () => undefined 
 vi.mock('src/components/scoringLaunchMenu', () => ({ openScoringLaunchMenu: () => Promise.resolve() }));
 vi.mock('src/i18n/i18n', () => ({ t: (key: string) => key }));
 
-import { buildScheduleCellMenuModel } from './scheduleCellMenu';
+import { buildScheduleCellMenuModel, drawStructureIdOf } from './scheduleCellMenu';
 
 const MENS_SINGLES = "Men's Singles";
 
@@ -48,5 +48,21 @@ describe('buildScheduleCellMenuModel', () => {
     expect(buildScheduleCellMenuModel({ eventId: 'e1', structureId: 's1' }).canNavigate).toBe(false);
     expect(buildScheduleCellMenuModel({ drawId: 'd1' }).canNavigate).toBe(false);
     expect(buildScheduleCellMenuModel({}).canNavigate).toBe(false);
+  });
+});
+
+describe('drawStructureIdOf', () => {
+  // The draw view lists a round robin by its container; a group has no entry of its own.
+  it('navigates a round robin tie line to its round robin container, not its group', () => {
+    expect(drawStructureIdOf({ structureId: 'group-1', containerStructureId: 'rr' })).toBe('rr');
+  });
+
+  it('navigates a round robin dual to its round robin container, not its group', () => {
+    expect(drawStructureIdOf({ structureId: 'group-2', containerStructureId: 'rr' })).toBe('rr');
+  });
+
+  it('navigates an elimination matchUp to its own structure', () => {
+    expect(drawStructureIdOf({ structureId: 'main' })).toBe('main');
+    expect(drawStructureIdOf({})).toBeUndefined();
   });
 });

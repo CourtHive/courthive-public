@@ -1,5 +1,5 @@
 import { ROUNDS_COLUMNS, ROUNDS_STATS } from 'src/common/constants/baseConstants';
-import { drawDefinitionConstants, drawsGovernor } from 'tods-competition-factory';
+import { drawDefinitionConstants, drawsGovernor } from 'competition-factory';
 
 const { CONTAINER } = drawDefinitionConstants;
 
