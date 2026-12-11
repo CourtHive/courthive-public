@@ -74,7 +74,7 @@
     "@courthive/provider-config": "1.2.0",
     "axios": "1.22.0",
     "competition-factory": "8.1.0",
-    "courthive-components": "8.0.0",
+    "courthive-components": "8.1.0",
     "d3-selection": "3.0.1",
     "dayjs": "1.11.23",
     "dompurify": "^3.4.16",
