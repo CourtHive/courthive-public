@@ -13,6 +13,9 @@
  * place; passing `undefined` resets to bundled defaults.
  */
 
+import { setSiteName } from 'src/services/tournamentMetadata';
+
+// constants and types
 import type { ProviderBranding } from '@courthive/provider-config';
 
 const PROVIDER_THEME_LINK_ID = 'chp-provider-theme';
@@ -21,9 +24,8 @@ const PROVIDER_TOKEN_ATTR = 'data-chp-provider-tokens';
 export function applyProviderBranding(branding?: ProviderBranding): void {
   if (typeof document === 'undefined') return;
 
-  if (branding?.appName) {
-    document.title = branding.appName;
-  }
+  // the provider's name for the site; the title of an open tournament is redrawn with it
+  setSiteName(branding?.appName);
   if (branding?.accentColor) {
     document.documentElement.style.setProperty('--chc-text-link', branding.accentColor);
   }

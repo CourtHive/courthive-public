@@ -7,7 +7,27 @@
     <link rel="shortcut icon" type="image/x-icon" href="src/assets/icons/favicon/favicon.ico" />
     <!-- other browsers -->
     <link rel="icon" type="image/x-icon" href="src/assets/icons/favicon/favicon.ico" />
-    <title>Public</title>
+    <title>CourtHive</title>
+    <meta
+      name="description"
+      content="Published tournaments on CourtHive: draws, order of play, results and participants, with live scores."
+    />
+    <meta property="og:site_name" content="CourtHive" />
+    <!-- For AI agents: what this site is, and where the CourtHive competition-factory agent skills are. -->
+    <link rel="alternate" type="text/markdown" title="llms.txt" href="llms.txt" />
+    <script type="application/ld+json" id="chp-site-jsonld">
+      {
+        "@context": "https://schema.org",
+        "@type": "WebSite",
+        "name": "CourtHive",
+        "description": "Published tournaments on CourtHive: draws, order of play, results and participants, with live scores.",
+        "publisher": { "@type": "Organization", "name": "CourtHive", "url": "https://courthive.com" },
+        "significantLink": [
+          "https://courthive.github.io/competition-factory/llms.txt",
+          "https://github.com/CourtHive/competition-factory/tree/master/skills"
+        ]
+      }
+    </script>
   </head>
   <body>
     <script type="module" src="/src/main.ts"></script>
