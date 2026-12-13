@@ -1,9 +1,3 @@
-import {
-  buildActiveStripPanel,
-  buildScheduleGridCell,
-  mapMatchUpToCellData,
-  DEFAULT_SCHEDULE_CELL_CONFIG,
-} from 'courthive-components';
 import { computeScheduleSearch, shouldShowActiveStrip } from './scheduleGridState';
 import { scheduleGovernor, factoryConstants } from 'competition-factory';
 import { dropDownButton } from 'src/components/buttons/dropDownButton';
@@ -14,8 +8,16 @@ import { withLiveScore } from 'src/services/liveScoreDisplay';
 import { context } from 'src/common/context';
 import { t } from 'src/i18n/i18n';
 import dayjs from 'dayjs';
+import {
+  buildActiveStripPanel,
+  buildScheduleGridCell,
+  defaultScheduleCellLayout,
+  mapMatchUpToCellData,
+  DEFAULT_SCHEDULE_CELL_CONFIG,
+} from 'courthive-components';
 
 // constants and types
+import type { ScheduleCellConfig, ScheduleCellLayout, ScheduleCellLayoutLabels } from 'courthive-components';
 import { MINIMUM_SCHEDULE_COLUMNS } from 'src/common/constants/baseConstants';
 import type { ScheduleSearchOutcome } from './scheduleGridState';
 
@@ -26,6 +28,17 @@ const MIN_ROWS_COUNT = 10;
 const TIME_COL_WIDTH_PX = 50;
 const MIN_COURT_WIDTH_PX = 110;
 const STRIP_CELL_HEIGHT_PX = 80;
+/**
+ * The fixed layouts (Tiles, Cards, Draw) are sized in rem, so their court columns are too: below the
+ * floor a name is mostly ellipsis, and above the ceiling a tile is mostly empty.
+ */
+const LAYOUT_MIN_COURT_WIDTH_REM = 12.5;
+const LAYOUT_MAX_COURT_WIDTH_REM = 24;
+/** Must match the `gap` the stylesheet gives a fixed-layout grid and its Now strip. */
+const LAYOUT_GAP_PX = 8;
+
+/** The Now strip is rebuilt with the grid; its height observer has to go with it. */
+let stripHeightObserver: ResizeObserver | null = null;
 
 interface ScheduleData {
   dateMatchUps?: any[];
@@ -72,7 +85,9 @@ export function createScheduleTable(params?: { data?: ScheduleData }) {
       scheduleGovernor.courtGridRows({
         courtsData,
         courtPrefix: COURT_PREFIX,
-        minRowsCount: MIN_ROWS_COUNT,
+        // The classic table is padded to a full page of ruled rows. Tiles are not: a row of empty
+        // outlines says nothing to a spectator, so the grid ends where the day's order of play does.
+        minRowsCount: defaultScheduleCellLayout(courtsData.length) === 'classic' ? MIN_ROWS_COUNT : 1,
         scheduledDate,
       }).rows ?? [];
     const dateMatchUps = courtsData.flatMap((court) => court.matchUps ?? []);
@@ -184,8 +199,18 @@ function withLiveScoresForToday(courtsData: any[], scheduledDate: string): any[]
   }));
 }
 
-/** LIVE beside a live score on a grid cell: the default cell layout shows the score but no status. */
-function addLiveTag(gridCell: HTMLElement): void {
+/**
+ * Say that a live score is unofficial.
+ *
+ * A fixed layout already prints the status and fills a live cell, so it needs only the explanation, on
+ * the status it prints. The classic cell shows the score but no status, so it gets a LIVE tag of ours.
+ */
+function markLiveTracked(gridCell: HTMLElement): void {
+  if (gridCell.classList.contains('spl-grid-cell--layout')) {
+    const status = gridCell.querySelector<HTMLElement>('.spl-gc-status') ?? gridCell;
+    status.title = t('schedule.liveTooltip');
+    return;
+  }
   const tag = document.createElement('span');
   tag.className = 'chp-live-tag';
   tag.textContent = t('schedule.live');
@@ -218,7 +243,24 @@ function hydrateSideParticipants(matchUp: any, mappedParticipants: Record<string
   }
 }
 
-function gridTemplate(courtCount: number): { totalColumns: number; gridTemplateColumns: string; minWidth: string } {
+/**
+ * The column tracks the grid and the Now strip share.
+ *
+ * The classic cell is a ruled table, so it pads to a minimum column count and lets every column share
+ * the width. A fixed layout draws separate tiles: padding it would push real courts off a laptop screen
+ * to make room for empty ones, so it has exactly one column per court, each between the floor and the
+ * ceiling, and whatever width is left stays empty at the end.
+ */
+function gridTemplate(
+  courtCount: number,
+  layout: ScheduleCellLayout = 'classic',
+): { totalColumns: number; gridTemplateColumns: string; minWidth: string } {
+  if (layout !== 'classic') {
+    const gridTemplateColumns = `${TIME_COL_WIDTH_PX}px repeat(${courtCount}, minmax(${LAYOUT_MIN_COURT_WIDTH_REM}rem, ${LAYOUT_MAX_COURT_WIDTH_REM}rem))`;
+    const fixedPx = TIME_COL_WIDTH_PX + courtCount * LAYOUT_GAP_PX;
+    const minWidth = `calc(${fixedPx}px + ${courtCount * LAYOUT_MIN_COURT_WIDTH_REM}rem)`;
+    return { totalColumns: courtCount, gridTemplateColumns, minWidth };
+  }
   const emptyCalc = MINIMUM_SCHEDULE_COLUMNS - courtCount;
   const emptyCount = emptyCalc <= 0 ? 1 : emptyCalc;
   const totalColumns = courtCount + emptyCount;
@@ -245,14 +287,20 @@ function renderScheduleGrid({
   removeAllChildNodes(gridEl);
 
   const courtCount = courtsData.length;
-  const { totalColumns, gridTemplateColumns, minWidth } = gridTemplate(courtCount);
+  // Tiles while the courts fit at their width, the classic cell above that: the same rule TMX starts from.
+  const layout = defaultScheduleCellLayout(courtCount);
+  const { totalColumns, gridTemplateColumns, minWidth } = gridTemplate(courtCount, layout);
 
   const wrapper = document.createElement('div');
   wrapper.className = 'chp-schedule';
+  wrapper.dataset.cellLayout = layout;
+  if (layout !== 'classic') wrapper.classList.add('chp-schedule--fixed');
   // The offset is what the grid's sticky column headers stick BELOW. With no
   // strip there is nothing above them, so it has to go to zero or the headers
   // float a strip-height away from the top.
   wrapper.style.setProperty('--chp-strip-offset', showActiveStrip ? `${STRIP_CELL_HEIGHT_PX + 2}px` : '0px');
+  stripHeightObserver?.disconnect();
+  stripHeightObserver = null;
 
   if (showActiveStrip) {
     const strip = buildActiveStripPanel(
@@ -265,8 +313,10 @@ function renderScheduleGrid({
         // it goes on the cell itself.
         renderCell: (matchUp) => {
           const payload = matchUp.payload as any;
-          const cell = buildGridCell(payload);
+          // The grid's layout in its compact form: the strip's own pill already states the status.
+          const cell = buildGridCell(payload, layout, true);
           applySearchState(cell, payload?.matchUpId, searchOutcome);
+          applySearchFill(cell, payload?.matchUpId, searchOutcome);
           return cell;
         },
       },
@@ -274,6 +324,7 @@ function renderScheduleGrid({
     strip.setData({ ...buildStripData(courtsData, rows), gridTemplateColumns, minWidth });
     wireCellMenu(strip.element, courtsData, tournamentId);
     wrapper.appendChild(strip.element);
+    observeStripHeight(wrapper, strip.element);
   }
 
   const grid = document.createElement('div');
@@ -282,7 +333,7 @@ function renderScheduleGrid({
   grid.style.minWidth = minWidth;
 
   appendHeaderRow(grid, courtsData, totalColumns - courtCount);
-  appendDataRows(grid, courtsData, rows, totalColumns - courtCount, searchOutcome);
+  appendDataRows(grid, courtsData, rows, totalColumns - courtCount, searchOutcome, layout);
   wireCellMenu(grid, courtsData, tournamentId);
 
   wrapper.appendChild(grid);
@@ -294,6 +345,21 @@ function renderScheduleGrid({
     notice.textContent = t('search.noResults');
     gridEl.appendChild(notice);
   }
+}
+
+/**
+ * Keep the grid's sticky court headers directly under the Now strip.
+ *
+ * Measured, not assumed: a fixed-layout strip cell is taller than the classic one, and every layout
+ * grows with the reader's font size. The constant set above is only the value before first layout.
+ */
+function observeStripHeight(wrapper: HTMLElement, stripElement: HTMLElement): void {
+  if (typeof ResizeObserver === 'undefined') return;
+  stripHeightObserver = new ResizeObserver(() => {
+    const height = stripElement.offsetHeight;
+    if (height > 0) wrapper.style.setProperty('--chp-strip-offset', `${height}px`);
+  });
+  stripHeightObserver.observe(stripElement);
 }
 
 /**
@@ -359,6 +425,7 @@ function appendDataRows(
   rows: any[],
   emptyCount: number,
   searchOutcome: ScheduleSearchOutcome,
+  layout: ScheduleCellLayout,
 ): void {
   rows.forEach((row, rowIndex) => {
     const rowNumber = document.createElement('div');
@@ -367,7 +434,7 @@ function appendDataRows(
     grid.appendChild(rowNumber);
 
     courtsData.forEach((_court, courtIndex) => {
-      grid.appendChild(courtCellElement(row?.[`${COURT_PREFIX}${courtIndex}`], searchOutcome));
+      grid.appendChild(courtCellElement(row?.[`${COURT_PREFIX}${courtIndex}`], searchOutcome, layout));
     });
 
     for (let i = 0; i < emptyCount; i++) {
@@ -378,15 +445,16 @@ function appendDataRows(
   });
 }
 
-function courtCellElement(matchUp: any, searchOutcome: ScheduleSearchOutcome): HTMLElement {
+function courtCellElement(matchUp: any, searchOutcome: ScheduleSearchOutcome, layout: ScheduleCellLayout): HTMLElement {
   const cell = document.createElement('div');
   cell.className = 'chp-schedule-cell';
   if (matchUp?.matchUpId) {
     cell.dataset.matchupId = matchUp.matchUpId;
     applySearchState(cell, matchUp.matchUpId, searchOutcome);
     // The Now strip needs no tag of ours: its own state pill already says LIVE.
-    const gridCell = buildGridCell(matchUp);
-    if (matchUp?.liveTracked) addLiveTag(gridCell);
+    const gridCell = buildGridCell(matchUp, layout);
+    if (matchUp?.liveTracked) markLiveTracked(gridCell);
+    applySearchFill(gridCell, matchUp.matchUpId, searchOutcome);
     cell.appendChild(gridCell);
   } else {
     cell.classList.add('chp-schedule-cell--empty');
@@ -405,10 +473,43 @@ function applySearchState(element: HTMLElement, matchUpId: string, searchOutcome
   else element.classList.add('chp-schedule-cell--dimmed');
 }
 
+/**
+ * A fixed-layout cell paints a search hit itself (`spl-cell--search-match`), with text colours chosen
+ * for that fill; the classic cell has no such state and is outlined by its wrapper instead.
+ */
+function applySearchFill(gridCell: HTMLElement, matchUpId: string, searchOutcome: ScheduleSearchOutcome): void {
+  if (!searchOutcome.active || !matchUpId || !gridCell.classList.contains('spl-grid-cell--layout')) return;
+  if (searchOutcome.matchedIds.has(matchUpId)) gridCell.classList.add('spl-cell--search-match');
+}
+
+/** The words the fixed layouts print. Read at render time, so a locale change is never a stale snapshot. */
+function cellLayoutLabels(): ScheduleCellLayoutLabels {
+  return {
+    final: t('schedule.cell.final'),
+    retired: t('schedule.cell.retired'),
+    defaulted: t('schedule.cell.defaulted'),
+    walkover: t('schedule.cell.walkover'),
+    doubleWalkover: t('schedule.cell.doubleWalkover'),
+    abandoned: t('schedule.cell.abandoned'),
+    cancelled: t('schedule.cell.cancelled'),
+    live: t('schedule.cell.live'),
+    called: t('schedule.cell.called'),
+    waiting: t('schedule.cell.waiting'),
+    tbd: t('schedule.cell.tbd'),
+    bye: t('schedule.cell.bye'),
+    winner: t('schedule.cell.winner'),
+  };
+}
+
+function cellConfig(layout: ScheduleCellLayout, compact: boolean): ScheduleCellConfig {
+  if (layout === 'classic') return DEFAULT_SCHEDULE_CELL_CONFIG;
+  return { ...DEFAULT_SCHEDULE_CELL_CONFIG, layout, compact, layoutLabels: cellLayoutLabels() };
+}
+
 /** Build the courthive-components `.spl-grid-cell`, surfacing the factory schedule state for status styling. */
-function buildGridCell(matchUp: any): HTMLElement {
+function buildGridCell(matchUp: any, layout: ScheduleCellLayout = 'classic', compact = false): HTMLElement {
   const withState = { ...matchUp, scheduleState: matchUp.schedule?.[SCHEDULE_STATE] };
-  const cell = buildScheduleGridCell(mapMatchUpToCellData(withState), DEFAULT_SCHEDULE_CELL_CONFIG);
+  const cell = buildScheduleGridCell(mapMatchUpToCellData(withState), cellConfig(layout, compact));
   // Stamped here as well as on the grid wrapper: the "Now" strip renders this
   // element directly into a component-owned cell we do not build, so this is
   // the only hook the delegated click handler has there.

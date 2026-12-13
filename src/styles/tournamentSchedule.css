@@ -109,6 +109,61 @@
   color: var(--sp-muted);
 }
 
+/* ── Fixed cell layouts (Tiles, Cards, Draw) ───────────────────────── */
+/*
+ * On a grid of few courts the cells are courthive-components' fixed layouts: separate rounded tiles
+ * with larger type, in place of the ruled table. The gaps between tiles are then the grid, so the
+ * ground is the page colour and every wrapper of ours gets out of the way of the tile inside it.
+ * `createScheduleTable` sets the class, and sizes the columns to match the gap used here.
+ */
+.chp-schedule--fixed,
+.chp-schedule--fixed .chp-schedule-grid {
+  background: var(--sp-bg);
+}
+
+.chp-schedule--fixed .chp-schedule-grid {
+  gap: 8px;
+  padding-bottom: 8px;
+}
+
+/* The strip's columns sit over the grid's only while both use the same gap. */
+.chp-schedule--fixed > .spl-active-strip {
+  gap: 8px;
+}
+
+/* Sticky headers travel over the tiles, so the gaps around them have to be opaque as well. */
+.chp-schedule--fixed .chp-schedule-corner,
+.chp-schedule--fixed .chp-schedule-court-header,
+.chp-schedule--fixed .chp-schedule-rownum {
+  box-shadow: 0 0 0 8px var(--sp-bg);
+}
+
+.chp-schedule--fixed .chp-schedule-court-header {
+  padding: 8px 6px;
+  font-size: 0.8125rem;
+}
+
+.chp-schedule--fixed .chp-schedule-rownum {
+  font-size: 0.75rem;
+}
+
+.chp-schedule--fixed .chp-schedule-cell {
+  min-height: 6.5rem;
+  background: transparent;
+}
+
+/* An open slot keeps its place in the grid as a quiet outline: Court 3 at row 4 is still somewhere. */
+.chp-schedule--fixed .chp-schedule-cell--empty {
+  opacity: 1;
+  border: 2px solid color-mix(in srgb, var(--sp-line) 70%, transparent);
+  border-radius: 10px;
+}
+
+/* A fixed-layout cell fills itself on a search hit (`spl-cell--search-match`); no outline on top. */
+.chp-schedule--fixed .chp-schedule-cell--match {
+  outline: none;
+}
+
 /* ── Mobile: no padding around the grid — use the full viewport width ── */
 @media (max-width: 768px) {
   #tournament_schedule.section {

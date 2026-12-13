@@ -6,6 +6,7 @@ import { describe, it, expect, vi } from 'vitest';
 vi.mock('courthive-components', () => ({
   buildActiveStripPanel: () => ({ element: null, setData: () => undefined, update: () => undefined }),
   buildScheduleGridCell: () => null,
+  defaultScheduleCellLayout: () => 'classic',
   mapMatchUpToCellData: (m: any) => m,
   DEFAULT_SCHEDULE_CELL_CONFIG: {},
 }));
@@ -87,6 +88,23 @@ describe('gridTemplate', () => {
   it('always leaves at least one placeholder column when courts exceed the minimum', () => {
     const { totalColumns } = gridTemplate(10);
     expect(totalColumns).toBe(11);
+  });
+});
+
+describe('gridTemplate (fixed cell layouts)', () => {
+  it('has one column per court and no placeholders', () => {
+    const { totalColumns, gridTemplateColumns } = gridTemplate(3, 'tiles');
+    expect(totalColumns).toBe(3);
+    expect(gridTemplateColumns).toBe('50px repeat(3, minmax(12.5rem, 24rem))');
+  });
+
+  it('floors the grid at every court at its minimum width plus the gaps between them', () => {
+    // 50px time column + 3 gaps of 8px, and 3 courts at 12.5rem.
+    expect(gridTemplate(3, 'tiles').minWidth).toBe('calc(74px + 37.5rem)');
+  });
+
+  it('leaves the classic table as it was', () => {
+    expect(gridTemplate(3, 'classic')).toEqual(gridTemplate(3));
   });
 });
 

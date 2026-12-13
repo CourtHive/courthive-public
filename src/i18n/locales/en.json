@@ -56,7 +56,22 @@
     "now": "Now",
     "live": "LIVE",
     "liveTooltip": "Live score — unofficial until the result is entered",
-    "viewInDraw": "View in draw"
+    "viewInDraw": "View in draw",
+    "cell": {
+      "final": "Final",
+      "retired": "Ret.",
+      "defaulted": "Def.",
+      "walkover": "W/O",
+      "doubleWalkover": "D. W/O",
+      "abandoned": "Abandoned",
+      "cancelled": "Cancelled",
+      "live": "Live",
+      "called": "Called",
+      "waiting": "Waiting",
+      "tbd": "TBD",
+      "bye": "BYE",
+      "winner": "winner"
+    }
   },
   "display": {
     "label": "Display",
