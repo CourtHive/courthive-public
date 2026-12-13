@@ -80,6 +80,8 @@ export interface BuildOptions {
    * "Now" strip is the current case.
    */
   startDate?: string;
+  // Courts in the fixture's one venue (default 4). The schedule's cell layout follows this count.
+  courtsCount?: number;
   // Edit the generated record before it is loaded and published (e.g. hostile names).
   mutateRecord?: (tournamentRecord: any) => void;
 }
@@ -130,7 +132,9 @@ export function buildPublishedTournament(opts: BuildOptions = {}): PublicTournam
 
   const { tournamentRecord } = mocksEngine.generateTournamentRecord({
     drawProfiles: eventNames.map((eventName) => ({ drawSize, eventName, drawType: opts.drawType })),
-    venueProfiles: [{ courtsCount: 4, venueName: 'Center Club', startTime: '08:00', endTime: '20:00' }],
+    venueProfiles: [
+      { courtsCount: opts.courtsCount ?? 4, venueName: 'Center Club', startTime: '08:00', endTime: '20:00' },
+    ],
     startDate: scheduleDate,
     endDate: addDays(scheduleDate, 4),
     completeAllMatchUps,
