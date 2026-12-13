@@ -10,7 +10,7 @@
  *   - the app subscribes to the tournament on `/live`,
  *   - bracket: a frame puts the live sets + game points in the match's cell, with the renderer's LIVE pill,
  *   - a later frame updates it in place,
- *   - schedule (today): the grid cell shows LIVE beside the score, and the Now strip reads LIVE.
+ *   - schedule (today): the grid cell is drawn as live with the score, and the Now strip reads LIVE.
  */
 import { buildPublishedTournament, todayIsoDate } from '../helpers/fixtures';
 import { installApiMocks, gotoTournament } from '../helpers/routes';
@@ -67,8 +67,16 @@ test.describe('live relay scores', () => {
     await page.locator(tabId('Schedule')).click();
     const gridCell = page.locator(`.chp-schedule-cell .spl-grid-cell[data-matchup-id="${matchUpId}"]`);
     await expect(gridCell).toBeVisible({ timeout: 10_000 });
-    await expect(gridCell.locator('.spl-grid-cell__score .chp-live-tag')).toHaveText('LIVE');
-    await expect(gridCell).toContainText('5-3');
+    // Four courts, so the grid is in Tiles: the cell is filled as live and prints the status itself, and
+    // the status says the score is unofficial. Each side's games sit in that side's own row.
+    await expect(gridCell).toHaveAttribute('data-state', 'live');
+    const status = gridCell.locator('.spl-gc-status');
+    await expect(status).toHaveText('Live');
+    await expect(status).toHaveAttribute('title', /unofficial/);
+    await expect(gridCell.locator('.chp-live-tag')).toHaveCount(0);
+    const sides = gridCell.locator('.spl-gc-side');
+    await expect(sides.nth(0).locator('.spl-gc-set')).toHaveText('5');
+    await expect(sides.nth(1).locator('.spl-gc-set')).toHaveText('3');
     const stripCell = page.locator('.spl-active-strip-cell', {
       has: page.locator(`.spl-grid-cell[data-matchup-id="${matchUpId}"]`),
     });
