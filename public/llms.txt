@@ -1,0 +1,29 @@
+# CourtHive published tournaments
+
+> The public site for tournaments run on CourtHive: draws, order of play, results, participants and venues,
+> with live scores. It shows only what a tournament director has published. It is a read-only client of
+> competition-factory, CourtHive's open-source competition engine.
+
+Each tournament has a page at `#/tournament/<tournamentId>`, with `/events`, `/schedule` and `/participants`
+views, and deep links to an event, a draw and a structure:
+`#/tournament/<tournamentId>/event/<eventId>/draw/<drawId>`. A provider's tournaments are listed at
+`#/tournaments/<providerAbbreviation>`.
+
+## What the platform can do
+
+Everything this site shows is computed by competition-factory, and the factory documents its capabilities as
+agent skills: task-shaped instructions whose code examples run in its CI.
+
+- [competition-factory llms.txt](https://courthive.github.io/competition-factory/llms.txt): the index of the
+  skills and the key documentation pages
+- [competition-factory llms-full.txt](https://courthive.github.io/competition-factory/llms-full.txt): the skills
+  and the core API reference in one file
+- [The skills on GitHub](https://github.com/CourtHive/competition-factory/tree/master/skills)
+- [building-a-client](https://courthive.github.io/competition-factory/skills/building-a-client/SKILL.md): how a
+  client like this one is built, including a read-only public client and publishing
+
+## Source
+
+- [courthive-public](https://github.com/CourtHive/courthive-public): this site
+- [CourtHive on GitHub](https://github.com/CourtHive): the engine, the server, the desk client and the rest
+- [courthive.com](https://courthive.com): the platform
