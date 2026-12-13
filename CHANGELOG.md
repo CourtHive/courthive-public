@@ -1,5 +1,25 @@
 # Changelog
 
+## [2.1.0](https://github.com/CourtHive/courthive-public/compare/v2.0.2...v2.1.0) (2026-12-13)
+
+
+### Features
+
+* **metadata:** describe the site and each published tournament for search engines and agents ([#828](https://github.com/CourtHive/courthive-public/issues/828)) ([95d078c](https://github.com/CourtHive/courthive-public/commit/95d078cd72f0f645da13ed6b4049224e5572e70d))
+* **schedule:** the Tiles grid on few courts, and one court at a time on phones ([#824](https://github.com/CourtHive/courthive-public/issues/824)) ([9db2f2e](https://github.com/CourtHive/courthive-public/commit/9db2f2e7c9f5e020a185ad9bcb6df96d4b0c9518))
+
+
+### Bug Fixes
+
+* **deps:** update competition-factory to 8.1.1 ([#823](https://github.com/CourtHive/courthive-public/issues/823)) ([002dd26](https://github.com/CourtHive/courthive-public/commit/002dd26e6cf442ea56e65dcc359b38f301311f53))
+* **deps:** update competition-factory to 8.2.0 ([#829](https://github.com/CourtHive/courthive-public/issues/829)) ([c2959d3](https://github.com/CourtHive/courthive-public/commit/c2959d33f6c0bc821f47f8623b5a63e4d9e4fd08))
+* **deps:** update courthive-components to 8.3.0 ([#827](https://github.com/CourtHive/courthive-public/issues/827)) ([f9c3711](https://github.com/CourtHive/courthive-public/commit/f9c37112376a9ea632d987ebc1ea0d6fd8ed81a1))
+
+
+### Documentation
+
+* **readme:** point agents and integrators to the factory skills ([#825](https://github.com/CourtHive/courthive-public/issues/825)) ([7b33793](https://github.com/CourtHive/courthive-public/commit/7b33793f87720bb073d69fa7dfbf5cbf84b2b7e9))
+
 ## [2.0.2](https://github.com/CourtHive/courthive-public/compare/v2.0.1...v2.0.2) (2026-12-11)
 
 
