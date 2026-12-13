@@ -180,6 +180,88 @@
   }
 }
 
+/* ── Phone: one court at a time ────────────────────────────────────── */
+/*
+ * `createScheduleTable` sets these classes on a phone. Every court is still in the grid, side by side,
+ * but each is as wide as the schedule itself, and the scroller snaps from one to the next. The court
+ * widths are in `cqi`, so the element that holds the schedule is the container they measure.
+ */
+#tournamentSchedule.chp-schedule-host--single {
+  container-type: inline-size;
+}
+
+.chp-schedule--single {
+  /* Less the picker above it. */
+  height: calc(100dvh - 10.25rem);
+  scroll-snap-type: x mandatory;
+  /* The row-number column (32px) and a gap stay on screen to the left of the court. */
+  scroll-padding-left: 40px;
+  overscroll-behavior-x: contain;
+}
+
+.chp-schedule--single .chp-schedule-court-header {
+  scroll-snap-align: start;
+  scroll-snap-stop: always;
+}
+
+/* The picker names the court, so the header row is kept only as the scroller's snap points. */
+.chp-schedule--single .chp-schedule-corner,
+.chp-schedule--single .chp-schedule-court-header {
+  height: 0;
+  padding: 0;
+  font-size: 0;
+  box-shadow: none;
+}
+
+.chp-schedule--single .chp-schedule-grid {
+  row-gap: 0;
+}
+
+.chp-schedule--single .chp-schedule-rownum,
+.chp-schedule--single .chp-schedule-cell {
+  margin-top: 8px;
+}
+
+.chp-court-picker {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 0.5rem;
+  background: var(--sp-bg);
+}
+
+.chp-court-picker__step,
+.chp-court-picker__select {
+  height: 2.75rem;
+  border: 1px solid var(--sp-line);
+  border-radius: 10px;
+  background: var(--sp-panel);
+  color: var(--sp-text);
+  font: inherit;
+  font-weight: 600;
+}
+
+.chp-court-picker__step {
+  flex: none;
+  width: 2.75rem;
+  font-size: 1.5rem;
+  line-height: 1;
+  cursor: pointer;
+}
+
+.chp-court-picker__step:disabled {
+  opacity: 0.35;
+  cursor: default;
+}
+
+.chp-court-picker__select {
+  flex: 1;
+  min-width: 0;
+  padding: 0 0.75rem;
+  text-align: center;
+  text-align-last: center;
+}
+
 /*
  * "All times <zone>" — the venue-clock statement above the court grid.
  *

@@ -57,6 +57,8 @@
     "live": "LIVE",
     "liveTooltip": "Live score — unofficial until the result is entered",
     "viewInDraw": "View in draw",
+    "previousCourt": "Previous court",
+    "nextCourt": "Next court",
     "cell": {
       "final": "Final",
       "retired": "Ret.",

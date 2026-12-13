@@ -103,6 +103,14 @@ describe('gridTemplate (fixed cell layouts)', () => {
     expect(gridTemplate(3, 'tiles').minWidth).toBe('calc(74px + 37.5rem)');
   });
 
+  it('gives a phone one court per screen, with the row numbers and a gap kept beside it', () => {
+    const { totalColumns, gridTemplateColumns, minWidth } = gridTemplate(3, 'tiles', true);
+    expect(totalColumns).toBe(3);
+    // 32px row numbers, and a gap of 8px on each side of the court.
+    expect(gridTemplateColumns).toBe('32px repeat(3, calc(100cqi - 48px))');
+    expect(minWidth).toBe('calc(40px + 3 * (100cqi - 40px))');
+  });
+
   it('leaves the classic table as it was', () => {
     expect(gridTemplate(3, 'classic')).toEqual(gridTemplate(3));
   });
