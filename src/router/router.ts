@@ -1,4 +1,5 @@
 import { createTournamentsTable } from 'src/pages/tournaments/createTournamentsTable';
+import { resetTournamentMetadata } from 'src/services/tournamentMetadata';
 import { renderTournament } from 'src/pages/tournament/renderTournament';
 import { destroyCurrentShell, renderTrackPage } from 'src/pages/track/renderTrackPage';
 import { connectAndJoinRoom, leaveRoom } from 'src/services/liveUpdates';
@@ -109,6 +110,15 @@ export function router() {
 
   // make accessible
   context.router = router;
+
+  // A tournament's own title and metadata belong to its pages only (tournamentMetadata.ts): any other route puts
+  // back what is true of every page. A tournament route writes its own once its info has loaded.
+  router.hooks({
+    before(done, match) {
+      if (!match?.url?.startsWith('tournament/')) resetTournamentMetadata();
+      done();
+    },
+  });
 
   router.on('/', () => {
     console.log('[router] matched: / (splash)');

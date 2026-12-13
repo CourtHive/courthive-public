@@ -3,6 +3,7 @@ import { TOURNAMENT_EVENTS, TOURNAMENT_HERO } from 'src/common/constants/element
 import { getProviderBrandingByTournament } from 'src/services/api/tournamentsApi';
 import { renderRegistrationProfile } from './tabs/infoTab/renderRegistrationProfile';
 import { displayTab, displayTabContent, hideTab } from './helpers/tabDisplay';
+import { applyTournamentMetadata } from 'src/services/tournamentMetadata';
 import { renderRegisterButton } from './tabs/infoTab/registrationButton';
 import { removeAllChildNodes, renderEvent } from './tabs/eventTab/renderEvent';
 import i18next, { hasStoredLanguage, t, translate } from 'src/i18n/i18n';
@@ -44,6 +45,9 @@ export async function renderTournament(
     context.router?.navigate(providerAbbr ? `/tournaments/${providerAbbr}` : '/');
     return;
   }
+
+  // What the page says about itself, for search engines, link previews and agents (tournamentMetadata.ts).
+  applyTournamentMetadata(tournamentInfo);
 
   const te = document.getElementById(TOURNAMENT_EVENTS);
   removeAllChildNodes(te);
