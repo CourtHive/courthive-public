@@ -215,7 +215,7 @@ importers:
         version: 3.5.1
       i18next:
         specifier: ^27.0.0
-        version: 27.2.12(typescript@6.0.3)
+        version: 27.2.13(typescript@6.0.3)
       navigo:
         specifier: 8.11.1
         version: 8.11.1
@@ -1492,8 +1492,8 @@ packages:
     engines: {node: '>=18'}
     hasBin: true
 
-  i18next@27.2.12:
-    resolution: {integrity: sha512-4jpNA4vesbGXIvhT4Y6DjdjhrqLFGIzFdFbg5KiOtkFk33dHRcllrfb5bJHLSK2ZSOFIhfqAYZtBZJ2MaEQrnw==}
+  i18next@27.2.13:
+    resolution: {integrity: sha512-0B1hvWlkZiKAv42gbpafbzV/q6UIUv4p4ZuQgUOjNa66DvZRVzizA47gXTzA+dgJaUDAnX0YF2oUpC1P0QwSgw==}
     engines: {node: '>=22'}
     peerDependencies:
       typescript: 6.0.3
@@ -3437,7 +3437,7 @@ snapshots:
 
   husky@9.1.7: {}
 
-  i18next@27.2.12(typescript@6.0.3):
+  i18next@27.2.13(typescript@6.0.3):
     optionalDependencies:
       typescript: 6.0.3
 
