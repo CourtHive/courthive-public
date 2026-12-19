@@ -103,14 +103,18 @@ test.describe('Journey 36 — a failed refresh keeps the data on screen', () => 
   test('a dropped live connection marks the page out of date; the reconnect refetches and clears it', async ({
     page,
   }) => {
+    // The page's clock is driven by the test, so the 30-second grace period is checked at its edge, not waited out.
+    await page.clock.install();
     const socket = await openOn(page, '/schedule');
     await expect(page.locator(sel.scheduleGrid).locator(LIVE_CELL).first()).toBeVisible();
     expect(socket.sessions()).toBe(1);
 
     socket.drop();
-    // A blip shorter than the grace period passes unannounced; past it, the notice shows.
+    // A drop shorter than the grace period passes unannounced; past it, the notice shows.
+    await page.clock.runFor(29_000);
     await expect(page.locator(NOTICE)).toHaveCount(0);
-    await expect(page.locator(NOTICE)).toBeVisible({ timeout: 10_000 });
+    await page.clock.runFor(2_000);
+    await expect(page.locator(NOTICE)).toBeVisible();
 
     socket.restore();
     const refetched = page.waitForResponse(SCHEDULE_RESPONSE, { timeout: 20_000 });

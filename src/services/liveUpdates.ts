@@ -27,8 +27,8 @@ let socket: Socket | undefined;
 let currentRoom: string | undefined;
 
 // The `/public` pushes are what keep the page current. A drop longer than this marks the data out of date; a shorter
-// one (a network blip, a server restart) passes unannounced, and the reconnect re-fetch catches up either way.
-const DROP_GRACE_MS = 5000;
+// one (a network blip, a server restart, a deploy) passes unannounced, and the reconnect re-fetch catches up either way.
+const DROP_GRACE_MS = 30_000;
 let dropTimer: ReturnType<typeof setTimeout> | undefined;
 let everConnected = false;
 
