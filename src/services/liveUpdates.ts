@@ -19,11 +19,23 @@ import { isFullyUnpublished } from 'src/pages/tournament/renderTournament';
 import type { PublicLivePayload } from 'src/services/publicLiveTypes';
 import { applyLiveScorePayload } from 'src/services/liveBoltScores';
 import { getTournamentInfo } from 'src/services/api/tournamentsApi';
+import { markStale, resetFreshness } from 'src/services/freshness';
 import { context } from 'src/common/context';
 import { io, Socket } from 'socket.io-client';
 
 let socket: Socket | undefined;
 let currentRoom: string | undefined;
+
+// The `/public` pushes are what keep the page current. A drop longer than this marks the data out of date; a shorter
+// one (a network blip, a server restart, a deploy) passes unannounced, and the reconnect re-fetch catches up either way.
+const DROP_GRACE_MS = 30_000;
+let dropTimer: ReturnType<typeof setTimeout> | undefined;
+let everConnected = false;
+
+function clearDropTimer(): void {
+  if (dropTimer) clearTimeout(dropTimer);
+  dropTimer = undefined;
+}
 
 // Relay live scores arrive per point, across every match on the page: re-render the visible tab at most once per
 // LIVE_RERENDER_MS so a busy tournament does not rebuild the bracket for every point of every match.
@@ -76,6 +88,10 @@ export function connectAndJoinRoom(tournamentId: string): void {
 
     socket.on('connect', () => {
       console.log('[liveUpdates] connected — id:', socket?.id);
+      clearDropTimer();
+      // Updates broadcast while the socket was down were missed: re-fetch what is on screen.
+      if (everConnected && currentRoom) refreshActiveTab();
+      everConnected = true;
       // Re-join room after reconnect
       if (currentRoom) {
         console.log('[liveUpdates] joining room:', currentRoom);
@@ -85,6 +101,9 @@ export function connectAndJoinRoom(tournamentId: string): void {
 
     socket.on('disconnect', (reason) => {
       console.log('[liveUpdates] disconnected — reason:', reason);
+      if (reason === 'io client disconnect' || !currentRoom) return;
+      clearDropTimer();
+      dropTimer = setTimeout(markStale, DROP_GRACE_MS);
     });
 
     socket.on('connect_error', (err) => {
@@ -107,6 +126,9 @@ export function connectAndJoinRoom(tournamentId: string): void {
         if (!tournamentId) return;
         getTournamentInfo({ tournamentId }).then((result) => {
           const tournamentInfo = result?.data?.tournamentInfo;
+          // A failed request resolves to undefined: that says nothing about publish state, so stay and say the page
+          // may be out of date instead of treating it as an unpublish.
+          if (!tournamentInfo) return markStale();
           if (isFullyUnpublished(tournamentInfo)) {
             const providerAbbr = context.providerAbbr;
             context.router?.navigate(providerAbbr ? `/tournaments/${providerAbbr}` : '/');
@@ -147,6 +169,8 @@ export function leaveRoom(): void {
     socket.emit('leaveTournament', { tournamentId: currentRoom });
   }
   currentRoom = undefined;
+  clearDropTimer();
+  resetFreshness();
   disconnectLiveRelay();
 }
 

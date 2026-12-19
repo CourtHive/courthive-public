@@ -2,6 +2,7 @@ import { createScheduleTable } from 'src/components/tables/scheduleTable/createS
 import { createPlayersTable } from 'src/components/tables/playersTable/createPlayersTable';
 import { createTeamsGrid } from 'src/components/teamsGrid/createTeamsGrid';
 import { getScheduledMatchUps, getParticipants } from 'src/services/api/tournamentsApi';
+import { markFresh, markStale, setRetry } from 'src/services/freshness';
 import { getTabContent, getTab } from './tabIds';
 import { updateRouteUrl } from 'src/router/router';
 import { context } from 'src/common/context';
@@ -14,22 +15,32 @@ export const tabNames = ['Info', 'Events', 'Schedule', 'Matches', 'Players', 'St
 // Guard against phantom clicks caused by layout shift when sections show/hide
 let _tabSwitching = false;
 
+// A failed request resolves to undefined (baseApi's response interceptor swallows errors), so a refresh with no
+// `data` failed: keep what is on screen and say it may be out of date, rather than rendering an empty tab.
 function refreshSchedule() {
   const hydrateParticipants = false;
-  getScheduledMatchUps({ tournamentId: context.tournamentId, hydrateParticipants }).then((result) => {
-    createScheduleTable({ data: result?.data });
-  });
+  getScheduledMatchUps({ tournamentId: context.tournamentId, hydrateParticipants })
+    .then((result) => {
+      if (!result?.data) return markStale();
+      createScheduleTable({ data: result.data });
+      markFresh();
+    })
+    .catch(markStale);
 }
 
 function refreshPlayers() {
-  getParticipants({ tournamentId: context.tournamentId }).then((result) => {
-    const participants = result?.data?.participants || [];
-    createTeamsGrid({ participants });
-    createPlayersTable({
-      participants,
-      columnConfig: context.participantsPublishConfig?.columns,
-    });
-  });
+  getParticipants({ tournamentId: context.tournamentId })
+    .then((result) => {
+      if (!result?.data) return markStale();
+      const participants = result.data.participants || [];
+      createTeamsGrid({ participants });
+      createPlayersTable({
+        participants,
+        columnConfig: context.participantsPublishConfig?.columns,
+      });
+      markFresh();
+    })
+    .catch(markStale);
 }
 
 /** Re-fetch data for the currently active tab. Called by liveUpdates on publishChange. */
@@ -44,8 +55,12 @@ export function refreshActiveTab() {
     context.refreshEventView();
   } else {
     console.log('[liveUpdates] no refresh handler for tab:', tabName);
+    // Nothing on this tab is kept live, so there is nothing newer to fetch: what it shows is as current as it gets.
+    markFresh();
   }
 }
+
+setRetry(refreshActiveTab);
 
 /**
  * Re-render the visible tab from data already in memory, so live relay scores (overlaid at render time) show.
