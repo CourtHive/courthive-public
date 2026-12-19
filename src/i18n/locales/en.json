@@ -142,5 +142,11 @@
   "search": {
     "participants": "Search participants",
     "noResults": "No matches for that name"
+  },
+  "freshness": {
+    "outOfDate": "This page may be out of date.",
+    "lastUpdated": "Last updated {{time}}.",
+    "retry": "Retry",
+    "retrying": "Retrying…"
   }
 }

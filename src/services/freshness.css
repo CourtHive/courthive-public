@@ -1,0 +1,42 @@
+/* Out-of-date notice (freshness.ts): sits at the top of the tournament view and stays in sight while a spectator
+   scrolls a long schedule or bracket. The warning container carries its own ink in every palette. */
+.chp-freshness-notice {
+  position: sticky;
+  top: 0;
+  z-index: 20;
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  margin-bottom: 0.5rem;
+  padding: 0.25rem 0.5rem 0.25rem 0.75rem;
+  border-radius: 6px;
+  background: var(--chc-container-warning);
+  color: var(--chc-on-warning);
+  font-size: 0.875rem;
+}
+
+.chp-freshness-notice__text {
+  flex: 1;
+}
+
+.chp-freshness-notice__retry {
+  min-height: 44px;
+  min-width: 44px;
+  padding: 0 0.875rem;
+  border: 1px solid currentColor;
+  border-radius: 6px;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.chp-freshness-notice__retry:focus-visible {
+  outline: 2px solid currentColor;
+  outline-offset: 2px;
+}
+
+.chp-freshness-notice__retry:disabled {
+  cursor: progress;
+}

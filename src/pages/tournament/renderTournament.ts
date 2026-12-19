@@ -17,6 +17,7 @@ import { buildTournamentHero } from './tournamentHero';
 import { LEFT } from 'src/common/constants/baseConstants';
 import { escapeHtml } from 'src/functions/escapeHtml';
 import { updateRouteUrl } from 'src/router/router';
+import { markFresh } from 'src/services/freshness';
 import { getTabContent } from './helpers/tabIds';
 import { context } from 'src/common/context';
 
@@ -51,6 +52,8 @@ export async function renderTournament(
 
   const te = document.getElementById(TOURNAMENT_EVENTS);
   removeAllChildNodes(te);
+  // The tournament was just loaded: this is the time a later out-of-date notice reports.
+  markFresh();
 
   // Apply tournament default language if user hasn't explicitly chosen one.
   // Locale resources may not be loaded yet (only `en` is bundled), so make
