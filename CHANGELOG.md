@@ -1,5 +1,16 @@
 # Changelog
 
+## [2.1.4](https://github.com/CourtHive/courthive-public/compare/v2.1.3...v2.1.4) (2026-12-20)
+
+
+### Bug Fixes
+
+* **deps:** update competition-factory to 8.5.0 ([#852](https://github.com/CourtHive/courthive-public/issues/852)) ([cca8f35](https://github.com/CourtHive/courthive-public/commit/cca8f3597fce4073f661922759ea14c50b605a5f))
+* **deps:** update competition-factory to 8.6.0 ([#857](https://github.com/CourtHive/courthive-public/issues/857)) ([4057c76](https://github.com/CourtHive/courthive-public/commit/4057c761d90ffbb2e550a628902d8a87730bcb98))
+* **deps:** update courthive-components to 8.5.1 ([#853](https://github.com/CourtHive/courthive-public/issues/853)) ([6f5fcec](https://github.com/CourtHive/courthive-public/commit/6f5fcec6fc005c8631637d66ae869309a7b6d4e8))
+* **deps:** update courthive-components to 8.5.3 ([#858](https://github.com/CourtHive/courthive-public/issues/858)) ([e86f073](https://github.com/CourtHive/courthive-public/commit/e86f07351b9f6ede841498d9c62393bd0c1ef241))
+* **live:** keep the page's data when a refresh fails, and say it may be out of date ([#855](https://github.com/CourtHive/courthive-public/issues/855)) ([7ffcf16](https://github.com/CourtHive/courthive-public/commit/7ffcf163b2d99b565e1ced6f3af7ee41c6ddf00c))
+
 ## [2.1.3](https://github.com/CourtHive/courthive-public/compare/v2.1.2...v2.1.3) (2026-12-16)
 
 
