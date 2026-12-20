@@ -1,4 +1,4 @@
-import { TOURNAMENT_HERO } from 'src/common/constants/elementConstants';
+import { TOURNAMENT_HERO, TOURNAMENT_SECTIONS } from 'src/common/constants/elementConstants';
 import { displayTabContent, tabNames } from './helpers/tabDisplay';
 import { getTabContentId, getTabId } from './helpers/tabIds';
 import { t } from 'src/i18n/i18n';
@@ -16,6 +16,7 @@ export const tournamentFramework = () => {
 
   const tabs = document.createElement('div');
   const sections = document.createElement('div');
+  sections.id = TOURNAMENT_SECTIONS;
 
   container.appendChild(tabs);
   container.appendChild(sections);

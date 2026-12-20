@@ -17,6 +17,7 @@ import { withLiveRelayScores } from 'src/services/liveRelayScores';
 import { resolveStructureView } from 'src/services/structureViews';
 import { getRoundDisplayOptions } from './renderRoundOptions';
 import { targetStructureIndex } from './targetStructureIndex';
+import { markFresh, markStale } from 'src/services/freshness';
 import { fitBracketWidth } from 'src/services/bracketWidth';
 import { escapeHtml } from 'src/functions/escapeHtml';
 import { context } from 'src/common/context';
@@ -203,6 +204,7 @@ export function renderEvent({
   displayFormat,
   drawId: targetDrawId,
   structureId: targetStructureId,
+  refresh = false,
 }: {
   tournamentId: string;
   eventId: string;
@@ -211,6 +213,8 @@ export function renderEvent({
   displayFormat: string;
   drawId?: string;
   structureId?: string;
+  /** A live update re-fetching what is already on screen: a failed fetch keeps it, marked out of date. */
+  refresh?: boolean;
 }) {
   const removeFlightButton = () => document.getElementById('flightButton')?.remove();
   const removeStructureButton = () => document.getElementById('structureButton')?.remove();
@@ -231,7 +235,8 @@ export function renderEvent({
   // Store a refresh callback so live updates can re-fetch the current draw view.
   // Uses the params as passed — targetDrawId/targetStructureId are consumed on first render,
   // so subsequent refreshes will re-render the default (first) flight/structure.
-  context.refreshEventView = () => renderEvent({ tournamentId, eventId, header, flightDisplay, displayFormat });
+  context.refreshEventView = () =>
+    renderEvent({ tournamentId, eventId, header, flightDisplay, displayFormat, refresh: true });
 
   const hydrateParticipants = false;
   // Warm the provider scoring-launch config so the per-matchUp "Score this
@@ -240,7 +245,12 @@ export function renderEvent({
   // Kick off IndexedDB read in parallel with the network fetch so the user's
   // crowd sessions are available by the time we render the bracket.
   const savedSessionsPromise = loadSavedSessionsForTournament(tournamentId);
-  getEventData({ tournamentId, eventId, hydrateParticipants }).then(async (data) => {
+  const fetched = getEventData({ tournamentId, eventId, hydrateParticipants });
+  if (refresh) fetched.catch(markStale);
+  fetched.then(async (data) => {
+    // A failed request resolves to undefined (baseApi swallows errors): on a refresh, keep the bracket on screen.
+    if (!data?.data && refresh) return markStale();
+    if (data?.data) markFresh();
     const eventData = data?.data?.eventData || data?.data;
     const participants = data?.data?.participants || [];
     const savedSessions = await savedSessionsPromise;
