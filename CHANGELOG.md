@@ -1,5 +1,12 @@
 # Changelog
 
+## [2.1.6](https://github.com/CourtHive/courthive-public/compare/v2.1.5...v2.1.6) (2026-12-25)
+
+
+### Bug Fixes
+
+* **deps:** update courthive-components to 8.6.1 ([#873](https://github.com/CourtHive/courthive-public/issues/873)) ([d34c862](https://github.com/CourtHive/courthive-public/commit/d34c8623137041fd2b71c2349b6c5303930faae0))
+
 ## [2.1.5](https://github.com/CourtHive/courthive-public/compare/v2.1.4...v2.1.5) (2026-12-25)
 
 
