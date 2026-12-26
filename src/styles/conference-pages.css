@@ -61,25 +61,27 @@
   justify-content: center;
   font-size: 0.62rem;
   font-weight: 600;
-  color: #fff;
+  color: var(--chp-band-ink-light);
   overflow: hidden;
   white-space: nowrap;
 }
 /* hardest → easiest; diverging so the centre (EVEN) reads as neutral */
 .chp-band--stretch {
-  background: #1f4f8b;
+  background: var(--chp-band-stretch);
 }
 .chp-band--up {
-  background: #5b8fc9;
+  background: var(--chp-band-up);
+  color: var(--chp-band-ink-dark);
 }
 .chp-band--even {
-  background: #6d7a73;
+  background: var(--chp-band-even);
 }
 .chp-band--down {
-  background: #d59b52;
+  background: var(--chp-band-down);
+  color: var(--chp-band-ink-dark);
 }
 .chp-band--anchor {
-  background: #a8531f;
+  background: var(--chp-band-anchor);
 }
 
 .chp-band-legend {
@@ -248,11 +250,9 @@
   }
 }
 
-/* Band colours are fixed hex on purpose — they encode an ordinal scale, not theme chrome — but the
-   bar's empty track and the numerals must follow the theme. */
+/* Band colours are fixed on purpose (tokens in default.css): they encode an ordinal scale, not theme
+   chrome. The bar's empty track follows the theme; each band's numerals take that band's own ink, set with
+   the band (above), so no rule here may set the numerals' colour after it. */
 .chp-band-bar {
   background: var(--chc-bg-secondary);
-}
-.chp-band {
-  color: #fff;
 }
