@@ -2,12 +2,12 @@
  * Journey 33 — the schedule draws its cells in Cards, and the viewer may switch layout
  *
  * courthive-public draws every schedule in Cards, whatever its court count (CA, 2026-12-26). A switch above
- * the grid offers Cards, Tiles and Draw, and the choice is kept on the device. The classic ruled table is
- * not offered.
+ * the grid offers Cards and Tiles, and the choice is kept on the device. Neither the classic ruled table
+ * nor Draw is offered.
  *
  * Verifies:
  *   - few courts and many courts: Cards, one column per court and none left empty to pad the grid,
- *   - the switch offers exactly Cards, Tiles and Draw, Cards pressed; each is a 44 x 44 px target,
+ *   - the switch offers exactly Cards and Tiles, Cards pressed; each is a 44 x 44 px target,
  *   - switching redraws the grid in that layout, and the choice survives a reload,
  *   - the Now strip is in the same layout, compact, and each of its cells sits over its court's column,
  *   - the sticky court headers stick directly under the strip, whatever height the strip came to,
@@ -65,13 +65,13 @@ test.describe('schedule cell layouts', () => {
     });
   }
 
-  test('the switch offers Cards, Tiles and Draw, and the choice is kept', async ({ page }) => {
+  test('the switch offers Cards and Tiles, and the choice is kept', async ({ page }) => {
     const fixture = buildPublishedTournament({ completeAllMatchUps: false, courtsCount: FEW_COURTS });
     await installApiMocks(page, fixture);
     await gotoTournament(page, fixture, SCHEDULE_ROUTE);
 
     const options = page.locator(SWITCH).getByRole('button');
-    await expect(options).toHaveText(['Cards', 'Tiles', 'Draw']);
+    await expect(options).toHaveText(['Cards', 'Tiles']);
     await expect(page.locator(SWITCH)).toHaveAttribute('aria-label', 'Layout');
     await expect(options.filter({ hasText: 'Cards' })).toHaveAttribute(PRESSED, 'true');
     for (const option of await options.all()) {
@@ -83,7 +83,8 @@ test.describe('schedule cell layouts', () => {
     const grid = page.locator(sel.scheduleGrid);
     for (const [label, layout] of [
       ['Tiles', 'tiles'],
-      ['Draw', 'draw'],
+      ['Cards', 'cards'],
+      ['Tiles', 'tiles'],
     ]) {
       await options.filter({ hasText: label }).click();
       await expect(grid.locator(WRAPPER)).toHaveAttribute(LAYOUT_ATTR, layout);
@@ -94,17 +95,19 @@ test.describe('schedule cell layouts', () => {
     }
 
     await page.reload();
-    await expect(page.locator(sel.scheduleGrid).locator(WRAPPER)).toHaveAttribute(LAYOUT_ATTR, 'draw');
-    await expect(options.filter({ hasText: 'Draw' })).toHaveAttribute(PRESSED, 'true');
+    await expect(page.locator(sel.scheduleGrid).locator(WRAPPER)).toHaveAttribute(LAYOUT_ATTR, 'tiles');
+    await expect(options.filter({ hasText: 'Tiles' })).toHaveAttribute(PRESSED, 'true');
   });
 
-  test('a stored layout that is no longer offered opens in Cards', async ({ page }) => {
-    await page.addInitScript(() => localStorage.setItem('chp_schedule_cell_layout', 'classic'));
-    const fixture = buildPublishedTournament({ completeAllMatchUps: false, courtsCount: FEW_COURTS });
-    await installApiMocks(page, fixture);
-    await gotoTournament(page, fixture, SCHEDULE_ROUTE);
-    await expect(page.locator(sel.scheduleGrid).locator(WRAPPER)).toHaveAttribute(LAYOUT_ATTR, 'cards');
-  });
+  for (const stored of ['classic', 'draw']) {
+    test(`a stored ${stored} layout, no longer offered, opens in Cards`, async ({ page }) => {
+      await page.addInitScript((value) => localStorage.setItem('chp_schedule_cell_layout', value), stored);
+      const fixture = buildPublishedTournament({ completeAllMatchUps: false, courtsCount: FEW_COURTS });
+      await installApiMocks(page, fixture);
+      await gotoTournament(page, fixture, SCHEDULE_ROUTE);
+      await expect(page.locator(sel.scheduleGrid).locator(WRAPPER)).toHaveAttribute(LAYOUT_ATTR, 'cards');
+    });
+  }
 
   test('the Now strip uses the same layout, compact, with each cell over its court', async ({ page }) => {
     const relay = await installFakeScoreRelay(page); // before goto — see the helper

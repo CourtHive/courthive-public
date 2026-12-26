@@ -24,7 +24,6 @@ import type { PublicCellLayout } from './scheduleCellLayout';
 const { SCHEDULE_STATE } = factoryConstants.scheduleConstants;
 
 const COURT_PREFIX = 'C|';
-const TIME_COL_WIDTH_PX = 50;
 const STRIP_CELL_HEIGHT_PX = 80;
 /**
  * The layouts (Cards, Tiles, Draw) are sized in rem, so their court columns are too: below the floor a
@@ -41,7 +40,6 @@ const LAYOUT_GAP_PX = 8;
  * otherwise, as on a desktop (CA, 2026-12-26).
  */
 const PHONE_QUERY = '(max-width: 768px)';
-const PHONE_TIME_COL_WIDTH_PX = 32;
 const SINGLE_COURT_HOST_CLASS = 'chp-schedule-host--single';
 
 /** The Now strip is rebuilt with the grid; its height observer has to go with it. */
@@ -133,7 +131,7 @@ export function createScheduleTable(params?: { data?: ScheduleData }) {
       buildCellLayoutSwitch({
         current: shownLayout,
         groupLabel: t('schedule.layout'),
-        labels: { cards: t('schedule.layoutCards'), tiles: t('schedule.layoutTiles'), draw: t('schedule.layoutDraw') },
+        labels: { cards: t('schedule.layoutCards'), tiles: t('schedule.layoutTiles') },
         onChange: (layout) => {
           shownLayout = layout;
           renderForDate(currentDate);
@@ -267,22 +265,21 @@ function hydrateSideParticipants(matchUp: any, mappedParticipants: Record<string
  *
  * The cells are separate cards: padding the grid would push real courts off a laptop screen to make
  * room for empty ones, so it has exactly one column per court, each between the floor and the ceiling,
- * and whatever width is left stays empty at the end.
+ * and whatever width is left stays empty at the end. There is no row-number column (CA, 2026-12-26):
+ * the courts start at the left edge.
  */
 function gridTemplate(courtCount: number, single = false): { gridTemplateColumns: string; minWidth: string } {
+  const gaps = Math.max(courtCount - 1, 0) * LAYOUT_GAP_PX;
   if (single) {
-    // One court per screen: the width of the schedule (`cqi`, see the stylesheet) less the row-number
-    // column and a gap on each side of the court.
-    const court = `calc(100cqi - ${PHONE_TIME_COL_WIDTH_PX + 2 * LAYOUT_GAP_PX}px)`;
-    const gridTemplateColumns = `${PHONE_TIME_COL_WIDTH_PX}px repeat(${courtCount}, ${court})`;
-    // Every court and the gap before it is one screen less the row-number column and a gap.
-    const step = `(100cqi - ${PHONE_TIME_COL_WIDTH_PX + LAYOUT_GAP_PX}px)`;
-    const minWidth = `calc(${PHONE_TIME_COL_WIDTH_PX + LAYOUT_GAP_PX}px + ${courtCount} * ${step})`;
+    // One court per screen: the width of the schedule (`cqi`, see the stylesheet) less a gap on each side.
+    // The stylesheet pads the grid by that gap at both ends, so the first and last courts get it too.
+    const court = `(100cqi - ${2 * LAYOUT_GAP_PX}px)`;
+    const gridTemplateColumns = `repeat(${courtCount}, calc${court})`;
+    const minWidth = `calc(${gaps + 2 * LAYOUT_GAP_PX}px + ${courtCount} * ${court})`;
     return { gridTemplateColumns, minWidth };
   }
-  const gridTemplateColumns = `${TIME_COL_WIDTH_PX}px repeat(${courtCount}, minmax(${LAYOUT_MIN_COURT_WIDTH_REM}rem, ${LAYOUT_MAX_COURT_WIDTH_REM}rem))`;
-  const fixedPx = TIME_COL_WIDTH_PX + courtCount * LAYOUT_GAP_PX;
-  const minWidth = `calc(${fixedPx}px + ${courtCount * LAYOUT_MIN_COURT_WIDTH_REM}rem)`;
+  const gridTemplateColumns = `repeat(${courtCount}, minmax(${LAYOUT_MIN_COURT_WIDTH_REM}rem, ${LAYOUT_MAX_COURT_WIDTH_REM}rem))`;
+  const minWidth = `calc(${gaps}px + ${courtCount * LAYOUT_MIN_COURT_WIDTH_REM}rem)`;
   return { gridTemplateColumns, minWidth };
 }
 
@@ -308,6 +305,9 @@ function renderScheduleGrid({
   const single = isPhone();
   const { gridTemplateColumns, minWidth } = gridTemplate(courtCount, single);
   gridEl.classList.toggle(SINGLE_COURT_HOST_CLASS, single);
+  // How wide the schedule may grow past the page column: the stylesheet widens it for as many courts as
+  // there are, up to the window (see `#tournamentSchedule` there).
+  gridEl.style.setProperty('--chp-courts', String(courtCount));
 
   const wrapper = document.createElement('div');
   wrapper.className = 'chp-schedule';
@@ -325,7 +325,7 @@ function renderScheduleGrid({
       {},
       {
         cellHeight: `${STRIP_CELL_HEIGHT_PX}px`,
-        spacerLabel: t('schedule.now'),
+        // No spacer label: the schedule has no leading column, so the stylesheet hides the strip's spacer.
         // The strip's cell wrapper belongs to courthive-components, so unlike
         // the grid below there is no wrapper of ours to carry the search state —
         // it goes on the cell itself.
@@ -509,10 +509,6 @@ function wireCellMenu(container: HTMLElement, courtsData: any[], tournamentId?: 
 }
 
 function appendHeaderRow(grid: HTMLElement, courtsData: any[]): void {
-  const corner = document.createElement('div');
-  corner.className = 'chp-schedule-corner';
-  grid.appendChild(corner);
-
   for (const court of courtsData) {
     const header = document.createElement('div');
     header.className = 'chp-schedule-court-header';
@@ -528,12 +524,7 @@ function appendDataRows(
   searchOutcome: ScheduleSearchOutcome,
   layout: ScheduleCellLayout,
 ): void {
-  rows.forEach((row, rowIndex) => {
-    const rowNumber = document.createElement('div');
-    rowNumber.className = 'chp-schedule-rownum';
-    rowNumber.textContent = String(rowIndex + 1);
-    grid.appendChild(rowNumber);
-
+  rows.forEach((row) => {
     courtsData.forEach((_court, courtIndex) => {
       grid.appendChild(courtCellElement(row?.[`${COURT_PREFIX}${courtIndex}`], searchOutcome, layout));
     });
