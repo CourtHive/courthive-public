@@ -77,24 +77,24 @@ describe('courtsForDate (auto-hide empty courts)', () => {
 });
 
 describe('gridTemplate', () => {
-  it('has one column per court and no placeholders', () => {
-    expect(gridTemplate(3).gridTemplateColumns).toBe('50px repeat(3, minmax(12.5rem, 24rem))');
+  it('has one column per court, no row-number column and no placeholders', () => {
+    expect(gridTemplate(3).gridTemplateColumns).toBe('repeat(3, minmax(12.5rem, 24rem))');
   });
 
   it('floors the grid at every court at its minimum width plus the gaps between them', () => {
-    // 50px time column + 3 gaps of 8px, and 3 courts at 12.5rem.
-    expect(gridTemplate(3).minWidth).toBe('calc(74px + 37.5rem)');
+    // 2 gaps of 8px between 3 courts at 12.5rem.
+    expect(gridTemplate(3).minWidth).toBe('calc(16px + 37.5rem)');
   });
 
   it('pads nothing above ten courts either: the classic padded table is gone', () => {
-    expect(gridTemplate(12).gridTemplateColumns).toBe('50px repeat(12, minmax(12.5rem, 24rem))');
+    expect(gridTemplate(12).gridTemplateColumns).toBe('repeat(12, minmax(12.5rem, 24rem))');
   });
 
-  it('gives a phone one court per screen, with the row numbers and a gap kept beside it', () => {
+  it('gives a phone one court per screen, with a gap kept on each side of it', () => {
     const { gridTemplateColumns, minWidth } = gridTemplate(3, true);
-    // 32px row numbers, and a gap of 8px on each side of the court.
-    expect(gridTemplateColumns).toBe('32px repeat(3, calc(100cqi - 48px))');
-    expect(minWidth).toBe('calc(40px + 3 * (100cqi - 40px))');
+    expect(gridTemplateColumns).toBe('repeat(3, calc(100cqi - 16px))');
+    // 2 gaps between the courts, and the grid's padding of a gap at each end.
+    expect(minWidth).toBe('calc(32px + 3 * (100cqi - 16px))');
   });
 });
 

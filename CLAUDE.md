@@ -138,7 +138,7 @@ Public registration UI: the tournament Info tab shows a CTA (`registrationButton
 
 ### Schedule layouts
 
-The schedule draws every matchUp in courthive-components' **Cards** layout by default, on every device and at any court count (CA, 2026-12-26). A switch above the grid (`scheduleCellLayout.ts`) offers Cards, Tiles and Draw, kept per device in localStorage (`chp_schedule_cell_layout`); a stored value no longer offered reads as Cards. The classic ruled table is **not offered** in courthive-public, though TMX still has it. A phone shows one court at a time, in the same layout.
+The schedule draws every matchUp in courthive-components' **Cards** layout by default, on every device and at any court count (CA, 2026-12-26). A switch above the grid (`scheduleCellLayout.ts`) offers Cards and Tiles, kept per device in localStorage (`chp_schedule_cell_layout`); a stored value no longer offered (`classic`, `draw`) reads as Cards. Neither the classic ruled table nor Draw is offered in courthive-public, though TMX has both. The grid has no row-number column, so the Now strip's spacer is hidden. A schedule with more courts than the page column holds grows past it toward the window edges (`--chp-courts`, set by `createScheduleTable`), and its ground is the page colour (`--chc-bg-primary`). A phone shows one court at a time, in the same layout.
 
 ### Venues & Provider Branding
 

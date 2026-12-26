@@ -24,7 +24,8 @@ test.describe('schedule "Now" strip', () => {
     const grid = page.locator(sel.scheduleGrid);
     await expect(grid.locator('.chp-schedule-grid')).toBeVisible();
     await expect(grid.locator('.spl-active-strip')).toBeVisible();
-    await expect(grid.locator('.spl-active-strip-spacer')).toContainText('Now');
+    // The schedule has no row-number column, so the strip has no leading spacer over one (CA, 2026-12-26).
+    await expect(grid.locator('.spl-active-strip-spacer')).toBeHidden();
     // The grid's sticky headers stick BELOW the strip on this date.
     await expect(grid.locator('.chp-schedule')).not.toHaveCSS('--chp-strip-offset', '0px');
   });
