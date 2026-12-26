@@ -1,10 +1,10 @@
 import { createScheduleTable } from 'src/components/tables/scheduleTable/createScheduleTable';
 import { createPlayersTable } from 'src/components/tables/playersTable/createPlayersTable';
-import { createTeamsGrid } from 'src/components/teamsGrid/createTeamsGrid';
 import { getScheduledMatchUps, getParticipants } from 'src/services/api/tournamentsApi';
+import { createTeamsGrid } from 'src/components/teamsGrid/createTeamsGrid';
 import { markFresh, markStale, setRetry } from 'src/services/freshness';
-import { getTabContent, getTab } from './tabIds';
 import { updateRouteUrl } from 'src/router/router';
+import { getTabContent, getTab } from './tabIds';
 import { context } from 'src/common/context';
 
 // constants

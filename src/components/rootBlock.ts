@@ -1,6 +1,15 @@
 import 'src/pages/track/track-page.css';
-import { buildHiveIDLogin, cModal } from 'courthive-components';
+import { clearHiveIDSession, isAuthenticated, writeHiveIDSession } from 'src/services/hiveidSession';
+import { connectHiveIDSocket, disconnectHiveIDSocket } from 'src/services/hiveidSocket';
 import { TOURNAMENTS_TABLE } from 'src/common/constants/elementConstants';
+import { toggleLanguageDropdown } from 'src/services/languageService';
+import { tournamentFramework } from 'src/pages/tournament/framework';
+import { buildHiveIDLogin, cModal } from 'courthive-components';
+import { toggleThemeDropdown } from 'src/services/themeService';
+import { refreshCurrentRoute } from 'src/router/router';
+import { getAuthBaseUrl } from 'src/services/hiveidApi';
+import { context } from 'src/common/context';
+import { t } from 'src/i18n/i18n';
 import {
   CONFERENCE,
   CONFERENCES,
@@ -15,15 +24,6 @@ import {
   TOURNAMENTS,
   TRACK,
 } from 'src/common/constants/routerConstants';
-import { clearHiveIDSession, isAuthenticated, writeHiveIDSession } from 'src/services/hiveidSession';
-import { connectHiveIDSocket, disconnectHiveIDSocket } from 'src/services/hiveidSocket';
-import { toggleLanguageDropdown } from 'src/services/languageService';
-import { tournamentFramework } from 'src/pages/tournament/framework';
-import { refreshCurrentRoute } from 'src/router/router';
-import { toggleThemeDropdown } from 'src/services/themeService';
-import { getAuthBaseUrl } from 'src/services/hiveidApi';
-import { context } from 'src/common/context';
-import { t } from 'src/i18n/i18n';
 
 export function rootBlock() {
   const main = document.createElement('div');
