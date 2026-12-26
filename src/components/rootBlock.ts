@@ -54,7 +54,7 @@ export function rootBlock() {
 
   const themeToggle = document.createElement('button');
   themeToggle.className = 'navbar-item theme-toggle';
-  themeToggle.title = t('theme.select');
+  nameIconButton(themeToggle, t('theme.select'));
   const updateIcon = () => {
     const isDark = document.documentElement.dataset.theme === 'dark';
     themeToggle.textContent = isDark ? '\u2600' : '\u263E';
@@ -66,14 +66,14 @@ export function rootBlock() {
 
   const langButton = document.createElement('button');
   langButton.className = 'navbar-item language-toggle';
-  langButton.title = t('language.select');
+  nameIconButton(langButton, t('language.select'));
   langButton.textContent = '\uD83C\uDF10';
   langButton.onclick = () => toggleLanguageDropdown(langButton);
   navEnd.appendChild(langButton);
 
   const userButton = document.createElement('button');
   userButton.className = 'navbar-item user-login';
-  userButton.title = t('Login');
+  nameIconButton(userButton, t('Login'));
   userButton.textContent = '\uD83D\uDC64';
   userButton.onclick = () => {
     // Signed in → a menu (My CourtHive + Sign out). Signed out → the login modal.
@@ -254,4 +254,10 @@ function registerOutsideClose(menu: HTMLElement, anchor: HTMLElement): void {
   };
   // Defer registration one tick so the click that opened the menu doesn't close it.
   setTimeout(() => document.addEventListener('click', onDocClick, true), 0);
+}
+
+/** An icon-only button's name: an accessible name for assistive technology and a tooltip for the pointer. */
+function nameIconButton(button: HTMLButtonElement, label: string): void {
+  button.title = label;
+  button.setAttribute('aria-label', label);
 }

@@ -36,6 +36,7 @@
 
 .chp-conf-search {
   width: 100%;
+  min-height: 2.75rem;
   padding: 0.55rem 0.75rem;
   margin-bottom: 1rem;
   font-size: 0.95rem;
