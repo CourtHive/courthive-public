@@ -1,5 +1,18 @@
 # Changelog
 
+## [2.2.0](https://github.com/CourtHive/courthive-public/compare/v2.1.7...v2.2.0) (2026-12-26)
+
+
+### Features
+
+* **schedule:** draw the public schedule in Cards, with a Cards / Tiles / Draw switch ([#883](https://github.com/CourtHive/courthive-public/issues/883)) ([333f70a](https://github.com/CourtHive/courthive-public/commit/333f70aa1a24c8cd6b955e902f7cf5e323822fef))
+
+
+### Bug Fixes
+
+* **controls:** name every control and give each a 44 px touch target ([#885](https://github.com/CourtHive/courthive-public/issues/885)) ([23bc987](https://github.com/CourtHive/courthive-public/commit/23bc987b9ec9001ca3b9763c617bd06b39ae5bdf))
+* **styles:** bring the stylesheets to the design standards ([#884](https://github.com/CourtHive/courthive-public/issues/884)) ([b318e50](https://github.com/CourtHive/courthive-public/commit/b318e507ab2dd2d970aff13eba01703a8589c404))
+
 ## [2.1.7](https://github.com/CourtHive/courthive-public/compare/v2.1.6...v2.1.7) (2026-12-26)
 
 
