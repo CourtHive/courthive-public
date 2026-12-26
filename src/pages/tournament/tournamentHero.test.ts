@@ -151,9 +151,7 @@ describe('heroStatus', () => {
   });
 
   it('reads the calendar day of a date that carries a time', () => {
-    expect(heroStatus({ startDate: '2026-12-26T00:00:00Z', endDate: '2026-12-26T23:00:00Z' }, FIRST_DAY)).toBe(
-      'live',
-    );
+    expect(heroStatus({ startDate: '2026-12-26T00:00:00Z', endDate: '2026-12-26T23:00:00Z' }, FIRST_DAY)).toBe('live');
   });
 
   it('treats a missing end date as a one-day tournament', () => {

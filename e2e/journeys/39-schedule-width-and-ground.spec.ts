@@ -13,7 +13,9 @@
  *     in view, and the page itself never scrolls sideways,
  *   - 4 courts: the schedule starts on the same gutter,
  *   - the frame's ground is the body's colour and the frame is no taller than the grid,
- *   - there is no row-number column, and no strip spacer over one.
+ *   - there is no row-number column, and no strip spacer over one,
+ *   - a day longer than the window: with the page scrolled to its end, the frame ends at the window's bottom
+ *     edge, on a desktop and on a phone. A fixed 82vh frame left a blank band below it (CA, 2026-12-26).
  */
 import { installApiMocks, gotoTournament } from '../helpers/routes';
 import { buildPublishedTournament } from '../helpers/fixtures';
@@ -86,5 +88,31 @@ for (const theme of ['light', 'dark'] as const) {
       expect(m.frameHeight).toBeLessThanOrEqual(m.gridHeight);
       expect(m.rowNumbers).toBe(0);
     });
+  });
+}
+
+for (const screen of [
+  { name: 'desktop', width: 1440, height: 640 },
+  { name: 'phone', width: 390, height: 600 },
+]) {
+  test(`a long day's frame ends at the window's bottom edge (${screen.name})`, async ({ page }) => {
+    await page.setViewportSize({ width: screen.width, height: screen.height });
+    const fixture = buildPublishedTournament({ courtsCount: 4, drawSize: 128 });
+    await installApiMocks(page, fixture);
+    await gotoTournament(page, fixture, '/schedule');
+    await expect(page.locator(FRAME).locator('.chp-schedule-grid')).toBeVisible();
+    await page.evaluate(() => window.scrollTo(0, document.documentElement.scrollHeight));
+
+    const m = await page.evaluate((frame) => {
+      const element = document.querySelector(frame)!;
+      return {
+        bottom: Math.round(element.getBoundingClientRect().bottom),
+        window: innerHeight,
+        // Control: the day is longer than the frame, so the frame is at its ceiling, not ending at its last row.
+        overflows: element.scrollHeight > element.clientHeight,
+      };
+    }, FRAME);
+    expect(m.overflows).toBe(true);
+    expect(m.bottom).toBe(m.window);
   });
 }
