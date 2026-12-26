@@ -1,10 +1,10 @@
 import { createScheduleTable } from 'src/components/tables/scheduleTable/createScheduleTable';
 import { createPlayersTable } from 'src/components/tables/playersTable/createPlayersTable';
-import { createTeamsGrid } from 'src/components/teamsGrid/createTeamsGrid';
 import { getScheduledMatchUps, getParticipants } from 'src/services/api/tournamentsApi';
+import { createTeamsGrid } from 'src/components/teamsGrid/createTeamsGrid';
 import { markFresh, markStale, setRetry } from 'src/services/freshness';
-import { getTabContent, getTab } from './tabIds';
 import { updateRouteUrl } from 'src/router/router';
+import { getTabContent, getTab } from './tabIds';
 import { context } from 'src/common/context';
 
 // constants
@@ -110,6 +110,10 @@ export function displayTabContent(tabName, options?: { updateUrl?: boolean }) {
   tabNames.forEach((name) => {
     const section = getTabContent(name);
     section.style.display = name === tabName ? 'block' : 'none';
+    // The current tab is marked for assistive technology and, through the same attribute, on screen.
+    const tabButton = getTab(name)?.querySelector('button');
+    if (name === tabName) tabButton?.setAttribute('aria-current', 'page');
+    else tabButton?.removeAttribute('aria-current');
   });
 
   if (options?.updateUrl) {

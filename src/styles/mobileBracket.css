@@ -94,6 +94,10 @@
 
 .chp-round-nav__toggle {
   flex: 0 0 auto;
+  display: inline-flex;
+  align-items: center;
+  /* 44 px touch targets, like the chips below (design standards, section 8). */
+  min-height: 2.75rem;
   margin-left: auto;
   padding: 0.4rem 0.85rem;
   border-radius: 999px;
@@ -130,6 +134,9 @@
 
 .chp-round-nav__chip {
   flex: 0 0 auto;
+  /* 44 x 44 px touch targets: courthive-public is phone-first (design standards, section 8). */
+  min-width: 2.75rem;
+  min-height: 2.75rem;
   padding: 0.4rem 0.9rem;
   border-radius: 999px;
   border: 1px solid var(--chc-border-primary);

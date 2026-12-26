@@ -234,7 +234,7 @@ test.describe('app shell — navbar alignment', () => {
       await installApiMocks(page, fixture);
       await gotoTournament(page, fixture);
 
-      const firstTab = page.locator('.tabs li:visible a').first();
+      const firstTab = page.locator('.tabs li:visible button').first();
       await expect(firstTab).toBeVisible();
 
       const edges = await page.evaluate(() => {

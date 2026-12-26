@@ -46,6 +46,10 @@ textarea {
   font-family: inherit;
 }
 
+.chp-splash-link {
+  display: inline-block;
+}
+
 a {
   font-weight: 500;
   color: var(--chc-text-link);

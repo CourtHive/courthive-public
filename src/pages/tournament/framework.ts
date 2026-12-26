@@ -40,7 +40,9 @@ export const tournamentFramework = () => {
     tab.id = getTabId(tabName);
     tab.style.display = 'none';
     tab.className = 'menu';
-    const tabLink = document.createElement('a');
+    // A button, so the tabs take keyboard focus; the current one carries aria-current (tabDisplay).
+    const tabLink = document.createElement('button');
+    tabLink.type = 'button';
     tabLink.textContent = t(`tabs.${tabName.toLowerCase()}`);
     tabLink.onclick = () => displayTabContent(tabName, { updateUrl: true });
     tab.appendChild(tabLink);
