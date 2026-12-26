@@ -1,5 +1,12 @@
 # Changelog
 
+## [2.2.1](https://github.com/CourtHive/courthive-public/compare/v2.2.0...v2.2.1) (2026-12-26)
+
+
+### Bug Fixes
+
+* **schedule:** keep the page one screen wide on a phone ([#889](https://github.com/CourtHive/courthive-public/issues/889)) ([2cb2775](https://github.com/CourtHive/courthive-public/commit/2cb27756ca0d08f749e90466579e7c2b3dbd8355))
+
 ## [2.2.0](https://github.com/CourtHive/courthive-public/compare/v2.1.7...v2.2.0) (2026-12-26)
 
 
