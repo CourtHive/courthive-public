@@ -11,13 +11,18 @@
 
 /* Scroll viewport — strip + grid share one container so they pan
    horizontally as one; the strip and court headers stay pinned while the
-   grid scrolls vertically. */
+   grid scrolls vertically.
+
+   The cells are courthive-components' layouts (Cards, Tiles, Draw): separate
+   rounded cells, so the gaps between them are the grid and the ground is the
+   page colour. `createScheduleTable` sizes the columns to match the gap used
+   here. */
 .chp-schedule {
   display: flex;
   flex-direction: column;
   height: 82vh;
   overflow: auto;
-  background: var(--sp-line);
+  background: var(--sp-bg);
 }
 
 /* Active strip (from courthive-components) — pin to the top of the viewport. */
@@ -26,6 +31,8 @@
   top: 0;
   z-index: 3;
   flex-shrink: 0;
+  /* The strip's columns sit over the grid's only while both use the same gap. */
+  gap: 8px;
 }
 
 /* The strip's leading "Now" spacer is sticky-pinned to the left edge. Its
@@ -39,8 +46,16 @@
 
 .chp-schedule-grid {
   display: grid;
-  gap: 1px;
-  background: var(--sp-line);
+  gap: 8px;
+  padding-bottom: 8px;
+  background: var(--sp-bg);
+}
+
+/* Sticky headers travel over the cells, so the gaps around them have to be opaque as well. */
+.chp-schedule-corner,
+.chp-schedule-court-header,
+.chp-schedule-rownum {
+  box-shadow: 0 0 0 8px var(--sp-bg);
 }
 
 /* Top-left corner above the row-number column — sticks in both axes. */
@@ -58,18 +73,14 @@
   top: var(--chp-strip-offset, 0);
   z-index: 2;
   background: var(--sp-panel);
-  padding: 6px 4px;
-  font-size: 0.6875rem;
+  padding: 8px 6px;
+  font-size: 0.8125rem;
   font-weight: 700;
   text-align: center;
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
   color: var(--sp-text);
-}
-
-.chp-schedule-court-header--empty {
-  background: var(--sp-panel);
 }
 
 /* Row-number column — sticks to the left edge. */
@@ -82,86 +93,34 @@
   justify-content: center;
   background: var(--sp-panel);
   padding: 6px 4px;
-  font-size: 0.6875rem;
+  font-size: 0.75rem;
   font-weight: 600;
+  font-variant-numeric: tabular-nums;
   color: var(--sp-muted);
 }
 
-/* Court cells — the inner courthive-components cell fills the slot, carrying
-   its own status background, so the gap lines read between cells. */
+/* Court cells — the inner courthive-components cell fills the slot and
+   carries its own status background; ours stays out of its way. */
 .chp-schedule-cell {
   display: flex;
-  min-height: 80px;
-  background: var(--sp-panel);
+  min-height: 6.5rem;
+  background: transparent;
 }
 
 .chp-schedule-cell > .spl-grid-cell {
   flex: 1;
 }
 
+/* An open slot keeps its place in the grid as a quiet outline: Court 3 at row 4 is still somewhere. */
 .chp-schedule-cell--empty {
-  opacity: 0.4;
+  border: 2px solid color-mix(in srgb, var(--sp-line) 70%, transparent);
+  border-radius: 10px;
 }
 
 .chp-schedule-placeholder {
   padding: 2rem;
   text-align: center;
   color: var(--sp-muted);
-}
-
-/* ── Fixed cell layouts (Tiles, Cards, Draw) ───────────────────────── */
-/*
- * On a grid of few courts the cells are courthive-components' fixed layouts: separate rounded tiles
- * with larger type, in place of the ruled table. The gaps between tiles are then the grid, so the
- * ground is the page colour and every wrapper of ours gets out of the way of the tile inside it.
- * `createScheduleTable` sets the class, and sizes the columns to match the gap used here.
- */
-.chp-schedule--fixed,
-.chp-schedule--fixed .chp-schedule-grid {
-  background: var(--sp-bg);
-}
-
-.chp-schedule--fixed .chp-schedule-grid {
-  gap: 8px;
-  padding-bottom: 8px;
-}
-
-/* The strip's columns sit over the grid's only while both use the same gap. */
-.chp-schedule--fixed > .spl-active-strip {
-  gap: 8px;
-}
-
-/* Sticky headers travel over the tiles, so the gaps around them have to be opaque as well. */
-.chp-schedule--fixed .chp-schedule-corner,
-.chp-schedule--fixed .chp-schedule-court-header,
-.chp-schedule--fixed .chp-schedule-rownum {
-  box-shadow: 0 0 0 8px var(--sp-bg);
-}
-
-.chp-schedule--fixed .chp-schedule-court-header {
-  padding: 8px 6px;
-  font-size: 0.8125rem;
-}
-
-.chp-schedule--fixed .chp-schedule-rownum {
-  font-size: 0.75rem;
-}
-
-.chp-schedule--fixed .chp-schedule-cell {
-  min-height: 6.5rem;
-  background: transparent;
-}
-
-/* An open slot keeps its place in the grid as a quiet outline: Court 3 at row 4 is still somewhere. */
-.chp-schedule--fixed .chp-schedule-cell--empty {
-  opacity: 1;
-  border: 2px solid color-mix(in srgb, var(--sp-line) 70%, transparent);
-  border-radius: 10px;
-}
-
-/* A fixed-layout cell fills itself on a search hit (`spl-cell--search-match`); no outline on top. */
-.chp-schedule--fixed .chp-schedule-cell--match {
-  outline: none;
 }
 
 /* ── Mobile: no padding around the grid — use the full viewport width ── */
@@ -263,6 +222,48 @@
 }
 
 /*
+ * The layout switch (Cards, Tiles, Draw): three buttons, the pressed one filled. Each is a 44 x 44 px
+ * target, as courthive-public is phone-first (design standards, section 8).
+ */
+.chp-layout-switch {
+  display: inline-flex;
+  margin-right: 1em;
+  border: 1px solid var(--sp-line);
+  border-radius: 10px;
+  overflow: hidden;
+  background: var(--sp-panel);
+  vertical-align: middle;
+}
+
+.chp-layout-switch__option {
+  min-width: 2.75rem;
+  min-height: 2.75rem;
+  padding: 0 0.875rem;
+  border: 0;
+  background: transparent;
+  color: var(--sp-text);
+  font: inherit;
+  font-size: 0.875rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.chp-layout-switch__option + .chp-layout-switch__option {
+  border-left: 1px solid var(--sp-line);
+}
+
+.chp-layout-switch__option[aria-pressed='true'] {
+  background: var(--chc-container-primary);
+  color: var(--chc-on-primary);
+  cursor: default;
+}
+
+.chp-layout-switch__option:focus-visible {
+  outline: 2px solid var(--chc-border-focus);
+  outline-offset: -2px;
+}
+
+/*
  * "All times <zone>" — the venue-clock statement above the court grid.
  *
  * Times on this page are bare venue wall clocks rendered untouched, so they are
@@ -307,30 +308,8 @@
   opacity: 0.25;
 }
 
-.chp-schedule-cell--match {
-  outline: 2px solid var(--chc-status-info);
-  outline-offset: -2px;
-  z-index: 1;
-}
-
 .chp-schedule-notice {
   padding: 0.75rem;
   text-align: center;
   color: var(--sp-muted);
-}
-
-/* LIVE beside a live relay score on a grid cell (today only). The Now strip
-   carries its own LIVE pill, so strip cells never get this tag. */
-.chp-live-tag {
-  display: inline-block;
-  margin-right: 4px;
-  padding: 0 3px;
-  border: 1px solid currentColor;
-  border-radius: 3px;
-  color: var(--chc-status-success);
-  font-size: 0.6rem;
-  font-weight: 700;
-  letter-spacing: 0.04em;
-  line-height: 1.3;
-  vertical-align: middle;
 }

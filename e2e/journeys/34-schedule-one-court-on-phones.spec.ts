@@ -7,7 +7,7 @@
  *
  * Verifies:
  *   - exactly one court is on screen, and it is the first,
- *   - the cells are Tiles even above the court count that puts a desktop in the classic cell,
+ *   - the cells are Cards, the desktop default, whatever the court count (CA, 2026-12-26),
  *   - next, previous and the list each move to a court, and the picker says which,
  *   - the Now strip moves with the grid, its cell over the court showing,
  *   - the court showing survives the re-render a live score causes,
@@ -56,7 +56,7 @@ function participantOnCourt(fixture: PublicTournamentFixture, courtIndex: number
 }
 
 test.describe('schedule on a phone', () => {
-  test('shows one court, in Tiles, whatever the court count', async ({ page }) => {
+  test('shows one court, in Cards, whatever the court count', async ({ page }) => {
     await page.setViewportSize(PHONE);
     const fixture = buildPublishedTournament({ completeAllMatchUps: false, courtsCount: MANY_COURTS, drawSize: 32 });
     await installApiMocks(page, fixture);
@@ -65,14 +65,14 @@ test.describe('schedule on a phone', () => {
     const grid = page.locator(sel.scheduleGrid);
     await expect(grid.locator(HEADER)).toHaveCount(MANY_COURTS);
     await expect.poll(() => courtsOnScreen(page)).toEqual(['Court 1']);
-    await expect(grid.locator('.chp-schedule')).toHaveAttribute('data-cell-layout', 'tiles');
+    await expect(grid.locator('.chp-schedule')).toHaveAttribute('data-cell-layout', 'cards');
     await expect(page.locator(`${SELECT} option`)).toHaveCount(MANY_COURTS);
     await expect(page.locator(SELECT)).toHaveValue('0');
     await expect(page.locator(PREVIOUS)).toBeDisabled();
 
-    // The court fills the screen: its tile is most of the viewport's width.
-    const tile = await grid.locator('.spl-grid-cell--tiles').first().boundingBox();
-    expect(tile?.width ?? 0).toBeGreaterThan(PHONE.width * 0.8);
+    // The court fills the screen: its card is most of the viewport's width.
+    const card = await grid.locator('.spl-grid-cell--cards').first().boundingBox();
+    expect(card?.width ?? 0).toBeGreaterThan(PHONE.width * 0.8);
   });
 
   test('next, previous and the list each move to a court', async ({ page }) => {
