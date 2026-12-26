@@ -11,6 +11,7 @@ import {
   heroVariantForArtwork,
   shouldShowEyebrow,
   heroMetaItems,
+  heroStatus,
 } from './tournamentHero';
 
 /** Stand-in for i18next `t` — renders the `_one`/`_other` plural forms. */
@@ -128,5 +129,40 @@ describe('heroMetaItems', () => {
   it('skips venues that carry no name', () => {
     const unnamed = { ...tournamentInfo, venues: [{ venueId: 'abc' }] };
     expect(heroMetaItems(unnamed, t)).toEqual([DATES, '4 events', ENTRIES]);
+  });
+});
+
+describe('heroStatus', () => {
+  const FIRST_DAY = '2026-12-26';
+  const info = { startDate: FIRST_DAY, endDate: '2026-12-29' };
+
+  it('is upcoming before the first day', () => {
+    expect(heroStatus(info, '2026-12-25')).toBe('upcoming');
+  });
+
+  it('is in progress from the first day to the last, inclusive', () => {
+    expect(heroStatus(info, FIRST_DAY)).toBe('live');
+    expect(heroStatus(info, '2026-12-27')).toBe('live');
+    expect(heroStatus(info, '2026-12-29')).toBe('live');
+  });
+
+  it('is finished after the last day', () => {
+    expect(heroStatus(info, '2026-12-30')).toBe('finished');
+  });
+
+  it('reads the calendar day of a date that carries a time', () => {
+    expect(heroStatus({ startDate: '2026-12-26T00:00:00Z', endDate: '2026-12-26T23:00:00Z' }, FIRST_DAY)).toBe(
+      'live',
+    );
+  });
+
+  it('treats a missing end date as a one-day tournament', () => {
+    expect(heroStatus({ startDate: FIRST_DAY }, FIRST_DAY)).toBe('live');
+    expect(heroStatus({ startDate: FIRST_DAY }, '2026-12-27')).toBe('finished');
+  });
+
+  it('says nothing without a start date', () => {
+    expect(heroStatus({}, FIRST_DAY)).toBeUndefined();
+    expect(heroStatus(undefined, FIRST_DAY)).toBeUndefined();
   });
 });

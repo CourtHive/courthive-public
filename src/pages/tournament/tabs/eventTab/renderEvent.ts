@@ -18,7 +18,6 @@ import { resolveStructureView } from 'src/services/structureViews';
 import { getRoundDisplayOptions } from './renderRoundOptions';
 import { targetStructureIndex } from './targetStructureIndex';
 import { markFresh, markStale } from 'src/services/freshness';
-import { fitBracketWidth } from 'src/services/bracketWidth';
 import { escapeHtml } from 'src/functions/escapeHtml';
 import { context } from 'src/common/context';
 import { t } from 'src/i18n/i18n';
@@ -513,8 +512,6 @@ export function renderEvent({
         } else {
           createRoundsTable({ drawId, structureId, eventData });
         }
-        // after every view, so a table (no round columns) puts the section back to the container width
-        fitBracketWidth(flightDisplay);
       };
 
       // Declared beside `renderSelectedStructure` rather than inside it: an

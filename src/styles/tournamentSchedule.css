@@ -34,19 +34,12 @@
   background: var(--chc-bg-primary);
 }
 
-/* Wider than the page column when the courts need it (CA, 2026-12-26). The tournament page sits in a
-   centred column about 1344px wide, which holds six courts at their floor. `createScheduleTable` sets
-   `--chp-courts`; the schedule grows for that many courts at the floor width (12.5rem and a gap, as in
-   `createScheduleTable`), never narrower than the column and never wider than the window less a margin.
-   It grows equally on both sides, so it stays centred under the page. On a phone the column is already
-   the screen, and `clamp` keeps it there: the minimum wins over a smaller maximum. */
-#tournamentSchedule {
-  --chp-schedule-width: clamp(100%, var(--chp-courts, 0) * (12.5rem + 8px), 100vw - 2rem);
-  width: var(--chp-schedule-width);
-  margin-left: calc((100% - var(--chp-schedule-width)) / 2);
-}
+/* Active strip (from courthive-components) — pin to the top of the viewport.
 
-/* Active strip (from courthive-components) — pin to the top of the viewport. */
+   On the page colour, with no rule of its own: its cards are the band. The library tints a ground behind the
+   strip and rules it off in the accent colour; that ground spans a spacer column the schedule does not have
+   (one column past the last court), and its colour showed in the gaps between the cards as seams (CA,
+   2026-12-26). The court headers' own spacing separates the strip from the grid. */
 .chp-schedule > .spl-active-strip {
   position: sticky;
   top: 0;
@@ -54,11 +47,16 @@
   flex-shrink: 0;
   /* The strip's columns sit over the grid's only while both use the same gap. */
   gap: 8px;
+  padding-bottom: 8px;
+  border-bottom: 0;
+  background: var(--chc-bg-primary);
 }
 
 /* The strip leads with a spacer over the grid's row-number column. The schedule has no such column
-   (CA, 2026-12-26), and its columns are the courts alone, so the spacer takes no place. */
-.chp-schedule .spl-active-strip-spacer {
+   (CA, 2026-12-26), and its columns are the courts alone, so the spacer takes no place, nor does the
+   tinted ground drawn across it. */
+.chp-schedule .spl-active-strip-spacer,
+.chp-schedule .spl-active-strip-ground {
   display: none;
 }
 
@@ -120,8 +118,9 @@
     padding: 0;
   }
 
+  /* The controls keep to the page gutter, as the hero and tabs above do; the grid below runs edge to edge. */
   #scheduleHeader {
-    padding: 0.5rem;
+    padding: 0.5rem var(--chp-gutter);
     margin-bottom: 0;
   }
 
@@ -182,7 +181,7 @@
   display: flex;
   align-items: center;
   gap: 8px;
-  padding: 0.5rem;
+  padding: 0.5rem var(--chp-gutter);
   background: var(--chc-bg-primary);
 }
 

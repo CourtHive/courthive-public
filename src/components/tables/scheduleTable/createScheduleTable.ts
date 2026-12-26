@@ -305,9 +305,6 @@ function renderScheduleGrid({
   const single = isPhone();
   const { gridTemplateColumns, minWidth } = gridTemplate(courtCount, single);
   gridEl.classList.toggle(SINGLE_COURT_HOST_CLASS, single);
-  // How wide the schedule may grow past the page column: the stylesheet widens it for as many courts as
-  // there are, up to the window (see `#tournamentSchedule` there).
-  gridEl.style.setProperty('--chp-courts', String(courtCount));
 
   const wrapper = document.createElement('div');
   wrapper.className = 'chp-schedule';

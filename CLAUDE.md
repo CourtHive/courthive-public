@@ -138,7 +138,11 @@ Public registration UI: the tournament Info tab shows a CTA (`registrationButton
 
 ### Schedule layouts
 
-The schedule draws every matchUp in courthive-components' **Cards** layout by default, on every device and at any court count (CA, 2026-12-26). A switch above the grid (`scheduleCellLayout.ts`) offers Cards and Tiles, kept per device in localStorage (`chp_schedule_cell_layout`); a stored value no longer offered (`classic`, `draw`) reads as Cards. Neither the classic ruled table nor Draw is offered in courthive-public, though TMX has both. The grid has no row-number column, so the Now strip's spacer is hidden. A schedule with more courts than the page column holds grows past it toward the window edges (`--chp-courts`, set by `createScheduleTable`), and its ground is the page colour (`--chc-bg-primary`). A phone shows one court at a time, in the same layout.
+The schedule draws every matchUp in courthive-components' **Cards** layout by default, on every device and at any court count (CA, 2026-12-26). A switch above the grid (`scheduleCellLayout.ts`) offers Cards and Tiles, kept per device in localStorage (`chp_schedule_cell_layout`); a stored value no longer offered (`classic`, `draw`) reads as Cards. Neither the classic ruled table nor Draw is offered in courthive-public, though TMX has both. The grid has no row-number column, so the Now strip's spacer is hidden, and so is the strip's tinted ground and accent rule: the strip sits on the page colour like the grid. The tournament page has no centred column, so a schedule with many courts has the window to use, and its ground is the page colour (`--chc-bg-primary`). A phone shows one court at a time, in the same layout.
+
+### Tournament page shell
+
+The tournament page runs the width of the window, with no maximum (CA, 2026-12-26). One fluid gutter, `--chp-gutter` in `styles/components/layout.css`, insets the navbar's items, the hero, the sticky tab strip and every tab's content, so they share one left edge; the tabs' rule runs the full width. The hero (`tournamentHero.ts`) puts a status pill (Upcoming, In progress, Finished, from the tournament's calendar days against the viewer's) and the organisation above the title, and the facts (dates, venue, events, entries) as one chip each. A logo sits in a tile beside the title on every screen size; wide poster art becomes a banner.
 
 ### Venues & Provider Branding
 
