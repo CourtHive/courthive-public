@@ -244,11 +244,12 @@ test.describe('app shell — navbar alignment', () => {
         const tab = [...document.querySelectorAll('.tabs li')].find(
           (li) => (li as HTMLElement).offsetParent !== null,
         ) as HTMLElement;
-        return { hero: contentLeft(hero), firstTab: tab.getBoundingClientRect().left };
+        return { hero: contentLeft(hero), firstTab: contentLeft(tab.querySelector('button') as HTMLElement) };
       });
 
-      // The tab's own left edge, not the strip's — a centred strip put the
-      // first tab at x=538 against a hero content edge of x=72.
+      // Where the first tab's word starts, not the strip's edge — a centred strip put the first tab at x=538
+      // against a hero content edge of x=72. The word, not the button: the button keeps its padding for a 44px
+      // target, and the row is pulled left by that padding so the word sits on the hero's edge (CA, 2026-12-26).
       expect(Math.round(edges.firstTab)).toBe(Math.round(edges.hero));
     });
   }

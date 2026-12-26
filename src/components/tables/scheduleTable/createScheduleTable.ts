@@ -44,8 +44,26 @@ const SINGLE_COURT_HOST_CLASS = 'chp-schedule-host--single';
 
 /** The Now strip is rebuilt with the grid; its height observer has to go with it. */
 let stripHeightObserver: ResizeObserver | null = null;
+let frameFitObserver: ResizeObserver | null = null;
 /** The court a phone is showing. The grid is rebuilt on every live score, and must come back to it. */
 let shownCourtId: string | undefined;
+
+/**
+ * Where the reader is in the schedule, kept across a rebuild. A live score redraws the grid from memory, and an
+ * official result refetches and rebuilds the whole tab; both replace the scrolling frame, which used to put the
+ * reader back on the first day, at the far left, with every score (CA, 2026-12-26: court 19 of 19 jumped to
+ * court 1). A rebuild of the same day restores the frame's scroll; choosing another day starts at the top left.
+ */
+const held: { tournamentId?: string; date?: string; left: number; top: number } = { left: 0, top: 0 };
+
+const FRAME_CLASS = 'chp-schedule';
+
+function holdScroll(gridEl: HTMLElement): void {
+  const frame = gridEl.querySelector<HTMLElement>(`.${FRAME_CLASS}`);
+  if (!frame) return;
+  held.left = frame.scrollLeft;
+  held.top = frame.scrollTop;
+}
 /** The layout on screen: the viewer's stored choice when the page opens, then whatever they switch to. */
 let shownLayout: PublicCellLayout = DEFAULT_PUBLIC_CELL_LAYOUT;
 
@@ -79,6 +97,7 @@ export function createScheduleTable(params?: { data?: ScheduleData }) {
 
   const headerEl = document.getElementById('scheduleHeader');
   const gridEl = document.getElementById('tournamentSchedule');
+  if (gridEl) holdScroll(gridEl);
   if (gridEl) removeAllChildNodes(gridEl);
   if (headerEl) removeAllChildNodes(headerEl);
 
@@ -88,11 +107,15 @@ export function createScheduleTable(params?: { data?: ScheduleData }) {
   }
 
   const tournamentId: string = context.tournamentId;
-  let currentDate = scheduleDates[0];
+  // A rebuild of the tournament being read stays on the day being read.
+  const sameView = held.tournamentId === tournamentId && !!held.date && scheduleDates.includes(held.date);
+  let currentDate = sameView && held.date ? held.date : scheduleDates[0];
   let search = '';
   shownLayout = getCellLayout();
 
   const renderForDate = (scheduledDate: string) => {
+    if (held.tournamentId === tournamentId && held.date === scheduledDate) holdScroll(gridEl);
+    else Object.assign(held, { tournamentId, date: scheduledDate, left: 0, top: 0 });
     currentDate = scheduledDate;
     const courtsData = withLiveScoresForToday(courtsForDate(data, scheduledDate), scheduledDate);
     const rows =
@@ -305,12 +328,9 @@ function renderScheduleGrid({
   const single = isPhone();
   const { gridTemplateColumns, minWidth } = gridTemplate(courtCount, single);
   gridEl.classList.toggle(SINGLE_COURT_HOST_CLASS, single);
-  // How wide the schedule may grow past the page column: the stylesheet widens it for as many courts as
-  // there are, up to the window (see `#tournamentSchedule` there).
-  gridEl.style.setProperty('--chp-courts', String(courtCount));
 
   const wrapper = document.createElement('div');
-  wrapper.className = 'chp-schedule';
+  wrapper.className = FRAME_CLASS;
   wrapper.dataset.cellLayout = layout;
   if (single) wrapper.classList.add('chp-schedule--single');
   // The offset is what the grid's sticky column headers stick BELOW. With no
@@ -357,7 +377,11 @@ function renderScheduleGrid({
   wrapper.appendChild(grid);
   if (single) gridEl.appendChild(buildCourtPicker(wrapper, grid, courtsData, searchOutcome));
   gridEl.appendChild(wrapper);
+  // Back where the reader was (see `held`). On a phone the court picker sets the horizontal position.
+  fitFrameToWindow(wrapper);
+  wrapper.scrollTop = held.top;
   if (single) wrapper.dispatchEvent(new Event(SHOW_COURT_EVENT));
+  else wrapper.scrollLeft = held.left;
 
   if (searchOutcome.active && searchOutcome.matchCount === 0) {
     const notice = document.createElement('div');
@@ -368,6 +392,35 @@ function renderScheduleGrid({
 }
 
 const SHOW_COURT_EVENT = 'chp:show-court';
+
+/**
+ * Size the frame to end at the bottom of the window.
+ *
+ * Once the hero has scrolled away, what stands above the frame is the sticky tab strip and, inside the section,
+ * the date and search controls (and on a phone the court picker). The frame's ceiling is the window less those,
+ * so it ends at the window's bottom edge. A fixed 82vh left a blank band below it on a tall window and ran past
+ * the edge on a short one (CA, 2026-12-26). Measured, not assumed: the controls wrap with the window's width
+ * and grow with the reader's font size, so the fit is redone whenever they or the tabs change size.
+ */
+function fitFrameToWindow(wrapper: HTMLElement): void {
+  frameFitObserver?.disconnect();
+  frameFitObserver = null;
+  const section = wrapper.closest<HTMLElement>('.section');
+  if (!section) return;
+  const tabs = document.querySelector<HTMLElement>('.tabs');
+  const fit = () => {
+    const within = wrapper.getBoundingClientRect().top - section.getBoundingClientRect().top;
+    const above = (tabs?.offsetHeight ?? 0) + within;
+    wrapper.style.setProperty('--chp-schedule-above', `${Math.round(above)}px`);
+  };
+  fit();
+  if (typeof ResizeObserver === 'undefined') return;
+  frameFitObserver = new ResizeObserver(fit);
+  const header = document.getElementById('scheduleHeader');
+  for (const element of [tabs, header, wrapper.previousElementSibling]) {
+    if (element instanceof HTMLElement) frameFitObserver.observe(element);
+  }
+}
 
 /** The first court with a search hit on it, if the search is active and found one. */
 function firstMatchedCourtId(courtsData: any[], searchOutcome: ScheduleSearchOutcome): string | undefined {

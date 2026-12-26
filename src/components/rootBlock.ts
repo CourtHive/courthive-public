@@ -90,11 +90,10 @@ export function rootBlock() {
   if (isAuthenticated()) connectHiveIDSocket();
 
   navBrand.appendChild(navItem);
-  // The bar surface spans the viewport; its items are constrained to the same
-  // container the hero and tabs use, so nav items and the tournament title
-  // share a left edge instead of the nav hugging the window.
+  // The bar spans the window, and its items sit on the page gutter the hero and tabs use, so a nav item and
+  // the tournament title share a left edge.
   const navInner = document.createElement('div');
-  navInner.className = 'container navbar-inner';
+  navInner.className = 'navbar-inner';
   navInner.appendChild(navBrand);
   navInner.appendChild(navEnd);
   nav.appendChild(navInner);

@@ -16,7 +16,12 @@
     "entries_one": "{{count}} entry",
     "entries_other": "{{count}} entries",
     "venues_one": "{{count}} venue",
-    "venues_other": "{{count}} venues"
+    "venues_other": "{{count}} venues",
+    "status": {
+      "upcoming": "Upcoming",
+      "live": "In progress",
+      "finished": "Finished"
+    }
   },
   "events": {
     "plays": "Plays: {{days}}",

@@ -30,10 +30,7 @@ const TOKEN_FILES = new Set(['src/styles/default.css', 'src/styles/darkMode.css'
  * Tokens read in CSS but set from code through a constant, so no `--name:` or literal `setProperty('--name'`
  * is there to find. Each entry says where it is set; the test fails when an entry is no longer read.
  */
-const SET_FROM_CODE: Record<string, string> = {
-  '--chp-bracket-rounds': 'services/bracketWidth.ts, BRACKET_ROUNDS_PROPERTY',
-  '--chp-bracket-overflow': 'services/bracketWidth.ts, BRACKET_OVERFLOW_PROPERTY',
-};
+const SET_FROM_CODE: Record<string, string> = {};
 
 const FILES = SOURCE_PATHS.map((path) => ({
   path,
