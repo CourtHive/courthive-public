@@ -1,5 +1,12 @@
 # Changelog
 
+## [2.3.0](https://github.com/CourtHive/courthive-public/compare/v2.2.2...v2.3.0) (2026-12-26)
+
+
+### Features
+
+* **tournament:** full-width shell, redesigned hero and tabs; schedule keeps its place ([#897](https://github.com/CourtHive/courthive-public/issues/897)) ([467c3a2](https://github.com/CourtHive/courthive-public/commit/467c3a2edc3e6c148fc844e5d2c15b5a83b4dd73))
+
 ## [2.2.2](https://github.com/CourtHive/courthive-public/compare/v2.2.1...v2.2.2) (2026-12-26)
 
 
