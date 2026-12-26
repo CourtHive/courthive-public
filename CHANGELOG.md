@@ -1,5 +1,12 @@
 # Changelog
 
+## [2.2.2](https://github.com/CourtHive/courthive-public/compare/v2.2.1...v2.2.2) (2026-12-26)
+
+
+### Bug Fixes
+
+* **schedule:** cards and tiles only, no row numbers, wider grid on the page colour ([#893](https://github.com/CourtHive/courthive-public/issues/893)) ([e72d920](https://github.com/CourtHive/courthive-public/commit/e72d92017ff3921a159c98a4fac38b00ec168bfd))
+
 ## [2.2.1](https://github.com/CourtHive/courthive-public/compare/v2.2.0...v2.2.1) (2026-12-26)
 
 
