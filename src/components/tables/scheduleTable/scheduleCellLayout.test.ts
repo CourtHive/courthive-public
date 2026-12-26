@@ -21,9 +21,10 @@ afterEach(() => {
 });
 
 describe('the public schedule cell layout', () => {
-  it('offers Cards, Tiles and Draw, and never Classic', () => {
-    expect([...PUBLIC_CELL_LAYOUTS]).toEqual(['cards', 'tiles', 'draw']);
+  it('offers Cards and Tiles, and never Classic or Draw', () => {
+    expect([...PUBLIC_CELL_LAYOUTS]).toEqual(['cards', 'tiles']);
     expect(PUBLIC_CELL_LAYOUTS).not.toContain('classic');
+    expect(PUBLIC_CELL_LAYOUTS).not.toContain('draw');
   });
 
   it('is Cards for a viewer who has not chosen', () => {
@@ -35,13 +36,13 @@ describe('the public schedule cell layout', () => {
   it("keeps the viewer's choice", () => {
     const storage = memoryStorage();
     vi.stubGlobal('localStorage', storage);
-    setCellLayout('draw');
-    expect(storage.values.get(CELL_LAYOUT_STORAGE_KEY)).toBe('draw');
-    expect(getCellLayout()).toBe('draw');
+    setCellLayout('tiles');
+    expect(storage.values.get(CELL_LAYOUT_STORAGE_KEY)).toBe('tiles');
+    expect(getCellLayout()).toBe('tiles');
   });
 
-  it('reads a stored layout that is no longer offered as Cards', () => {
-    vi.stubGlobal('localStorage', memoryStorage({ [CELL_LAYOUT_STORAGE_KEY]: 'classic' }));
+  it.each(['classic', 'draw'])('reads a stored %s, no longer offered, as Cards', (stored) => {
+    vi.stubGlobal('localStorage', memoryStorage({ [CELL_LAYOUT_STORAGE_KEY]: stored }));
     expect(getCellLayout()).toBe('cards');
   });
 

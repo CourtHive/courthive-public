@@ -53,7 +53,6 @@
     "event": "Event",
     "round": "Round",
     "matchUp": "Match",
-    "now": "Now",
     "liveTooltip": "Live score — unofficial until the result is entered",
     "viewInDraw": "View in draw",
     "previousCourt": "Previous court",
@@ -61,7 +60,6 @@
     "layout": "Layout",
     "layoutCards": "Cards",
     "layoutTiles": "Tiles",
-    "layoutDraw": "Draw",
     "cell": {
       "final": "Final",
       "retired": "Ret.",

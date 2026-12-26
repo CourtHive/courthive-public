@@ -5,7 +5,7 @@
  * courthive-components' `buildScheduleGridCell` (`.spl-grid-cell` +
  * `.spl-cell--*` status styling) and the live strip by `buildActiveStripPanel`
  * (`.spl-active-strip*`). This file owns only the grid scaffold and the
- * sticky header/row-number/strip layout. All colours flow from the shared
+ * sticky header/strip layout. All colours flow from the shared
  * `--sp-*` theme tokens so light/dark modes track automatically.
  */
 
@@ -13,21 +13,37 @@
    horizontally as one; the strip and court headers stay pinned while the
    grid scrolls vertically.
 
-   The cells are courthive-components' layouts (Cards, Tiles, Draw): separate
+   The cells are courthive-components' layouts (Cards, Tiles): separate
    rounded cells, so the gaps between them are the grid and the ground is the
-   page colour. `createScheduleTable` sizes the columns to match the gap used
-   here. */
+   page colour, `--chc-bg-primary` as on `body`. `--sp-bg` is not the page
+   colour, and it showed as a slab below the last row. `createScheduleTable`
+   sizes the columns to match the gap used here.
+
+   A ceiling, not a height: a short day ends at its last row, and a long one
+   scrolls inside the frame. */
 .chp-schedule {
   display: flex;
   flex-direction: column;
-  height: 82vh;
+  max-height: 82vh;
   overflow: auto;
   /* The containing block of everything absolutely positioned inside, so the scroller clips it. Without
      this a cell's visually-hidden winner mark is positioned against the page instead: on a phone the
      marks on courts scrolled off to the right widened the page, and the browser drew it zoomed out
      (journey 38). */
   position: relative;
-  background: var(--sp-bg);
+  background: var(--chc-bg-primary);
+}
+
+/* Wider than the page column when the courts need it (CA, 2026-12-26). The tournament page sits in a
+   centred column about 1344px wide, which holds six courts at their floor. `createScheduleTable` sets
+   `--chp-courts`; the schedule grows for that many courts at the floor width (12.5rem and a gap, as in
+   `createScheduleTable`), never narrower than the column and never wider than the window less a margin.
+   It grows equally on both sides, so it stays centred under the page. On a phone the column is already
+   the screen, and `clamp` keeps it there: the minimum wins over a smaller maximum. */
+#tournamentSchedule {
+  --chp-schedule-width: clamp(100%, var(--chp-courts, 0) * (12.5rem + 8px), 100vw - 2rem);
+  width: var(--chp-schedule-width);
+  margin-left: calc((100% - var(--chp-schedule-width)) / 2);
 }
 
 /* Active strip (from courthive-components) — pin to the top of the viewport. */
@@ -40,36 +56,22 @@
   gap: 8px;
 }
 
-/* The strip's leading "Now" spacer is sticky-pinned to the left edge. Its
-   courthive-components default uses the semi-transparent --sp-panel-bg, so
-   grid cells show through it while scrolling horizontally — force it opaque to
-   match the row-number column below it. */
+/* The strip leads with a spacer over the grid's row-number column. The schedule has no such column
+   (CA, 2026-12-26), and its columns are the courts alone, so the spacer takes no place. */
 .chp-schedule .spl-active-strip-spacer {
-  background: var(--sp-panel);
-  z-index: 2;
+  display: none;
 }
 
 .chp-schedule-grid {
   display: grid;
   gap: 8px;
   padding-bottom: 8px;
-  background: var(--sp-bg);
+  background: var(--chc-bg-primary);
 }
 
 /* Sticky headers travel over the cells, so the gaps around them have to be opaque as well. */
-.chp-schedule-corner,
-.chp-schedule-court-header,
-.chp-schedule-rownum {
-  box-shadow: 0 0 0 8px var(--sp-bg);
-}
-
-/* Top-left corner above the row-number column — sticks in both axes. */
-.chp-schedule-corner {
-  position: sticky;
-  top: var(--chp-strip-offset, 0);
-  left: 0;
-  z-index: 4;
-  background: var(--sp-panel);
+.chp-schedule-court-header {
+  box-shadow: 0 0 0 8px var(--chc-bg-primary);
 }
 
 /* Court name headers — stick just below the strip. */
@@ -86,22 +88,6 @@
   overflow: hidden;
   text-overflow: ellipsis;
   color: var(--sp-text);
-}
-
-/* Row-number column — sticks to the left edge. */
-.chp-schedule-rownum {
-  position: sticky;
-  left: 0;
-  z-index: 1;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  background: var(--sp-panel);
-  padding: 6px 4px;
-  font-size: 0.75rem;
-  font-weight: 600;
-  font-variant-numeric: tabular-nums;
-  color: var(--sp-muted);
 }
 
 /* Court cells — the inner courthive-components cell fills the slot and
@@ -140,7 +126,7 @@
   }
 
   .chp-schedule {
-    height: calc(100dvh - 7rem);
+    max-height: calc(100dvh - 7rem);
   }
 }
 
@@ -156,10 +142,10 @@
 
 .chp-schedule--single {
   /* Less the picker above it. */
-  height: calc(100dvh - 10.25rem);
+  max-height: calc(100dvh - 10.25rem);
   scroll-snap-type: x mandatory;
-  /* The row-number column (32px) and a gap stay on screen to the left of the court. */
-  scroll-padding-left: 40px;
+  /* A gap stays on screen to the left of the court. */
+  scroll-padding-left: 8px;
   overscroll-behavior-x: contain;
 }
 
@@ -169,7 +155,6 @@
 }
 
 /* The picker names the court, so the header row is kept only as the scroller's snap points. */
-.chp-schedule--single .chp-schedule-corner,
 .chp-schedule--single .chp-schedule-court-header {
   height: 0;
   padding: 0;
@@ -177,11 +162,18 @@
   box-shadow: none;
 }
 
+/* A gap at both ends, so the first and last courts sit a gap in from the edge like the others.
+   `createScheduleTable` counts it in the minimum width, which therefore includes the padding. */
+.chp-schedule--single .chp-schedule-grid,
+.chp-schedule--single > .spl-active-strip {
+  box-sizing: border-box;
+  padding-inline: 8px;
+}
+
 .chp-schedule--single .chp-schedule-grid {
   row-gap: 0;
 }
 
-.chp-schedule--single .chp-schedule-rownum,
 .chp-schedule--single .chp-schedule-cell {
   margin-top: 8px;
 }
@@ -191,7 +183,7 @@
   align-items: center;
   gap: 8px;
   padding: 0.5rem;
-  background: var(--sp-bg);
+  background: var(--chc-bg-primary);
 }
 
 .chp-court-picker__step,

@@ -2,9 +2,9 @@ import type { ScheduleCellLayout } from 'courthive-components';
 
 /**
  * How the public schedule draws each matchUp (CA, 2026-12-26): Cards by default, on every device, and the viewer
- * may switch to Tiles or Draw. The choice is kept on their device. The classic ruled table is not offered here.
+ * may switch to Tiles. The choice is kept on their device. Neither the classic ruled table nor Draw is offered here.
  */
-export const PUBLIC_CELL_LAYOUTS = ['cards', 'tiles', 'draw'] as const;
+export const PUBLIC_CELL_LAYOUTS = ['cards', 'tiles'] as const;
 export type PublicCellLayout = (typeof PUBLIC_CELL_LAYOUTS)[number] & ScheduleCellLayout;
 
 export const DEFAULT_PUBLIC_CELL_LAYOUT: PublicCellLayout = 'cards';
@@ -24,7 +24,7 @@ function storage(): Storage | undefined {
   }
 }
 
-/** The viewer's layout, or Cards. A stored value that is no longer offered (an old "classic") reads as Cards. */
+/** The viewer's layout, or Cards. A stored value that is no longer offered (an old "classic" or "draw") reads as Cards. */
 export function getCellLayout(): PublicCellLayout {
   let stored: string | null | undefined;
   try {
@@ -45,7 +45,7 @@ export function setCellLayout(layout: PublicCellLayout): void {
 }
 
 /**
- * The layout switch above the grid: one pressed button among three, so the current choice is visible without
+ * The layout switch above the grid: one pressed button among two, so the current choice is visible without
  * opening anything, and each button is a 44 × 44 px target on a phone (design standards, section 8).
  */
 export function buildCellLayoutSwitch({
