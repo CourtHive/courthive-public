@@ -22,6 +22,11 @@
   flex-direction: column;
   height: 82vh;
   overflow: auto;
+  /* The containing block of everything absolutely positioned inside, so the scroller clips it. Without
+     this a cell's visually-hidden winner mark is positioned against the page instead: on a phone the
+     marks on courts scrolled off to the right widened the page, and the browser drew it zoomed out
+     (journey 38). */
+  position: relative;
   background: var(--sp-bg);
 }
 
