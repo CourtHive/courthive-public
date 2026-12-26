@@ -17,14 +17,14 @@
 }
 
 .rk-title {
-  font-size: 28px;
+  font-size: 1.75rem;
   font-weight: 800;
   margin: 0 0 4px;
   color: var(--sp-text);
 }
 
 .rk-subtitle {
-  font-size: 14px;
+  font-size: 0.875rem;
   color: var(--sp-muted);
 }
 
@@ -46,14 +46,14 @@
 }
 
 .rk-meta-label {
-  font-size: 11px;
+  font-size: 0.6875rem;
   text-transform: uppercase;
   letter-spacing: 0.04em;
   color: var(--sp-muted);
 }
 
 .rk-meta-value {
-  font-size: 18px;
+  font-size: 1.125rem;
   font-weight: 700;
   color: var(--sp-text);
 }
@@ -82,7 +82,7 @@
 }
 
 .rk-panel-title {
-  font-size: 16px;
+  font-size: 1rem;
   font-weight: 700;
   margin: 0 0 8px;
   padding: 0 4px;
@@ -92,12 +92,12 @@
 .rk-table {
   width: 100%;
   border-collapse: collapse;
-  font-size: 13px;
+  font-size: 0.8125rem;
 }
 
 .rk-table thead th {
   text-align: left;
-  font-size: 11px;
+  font-size: 0.6875rem;
   font-weight: 600;
   color: var(--sp-muted);
   border-bottom: 1px solid var(--sp-border);
@@ -146,7 +146,7 @@
   border: 1px solid var(--sp-border);
   border-radius: 6px;
   padding: 2px 8px;
-  font-size: 12px;
+  font-size: 0.75rem;
   cursor: pointer;
   color: var(--sp-text);
 }
@@ -173,7 +173,7 @@
 }
 
 .rk-detail-header {
-  font-size: 12px;
+  font-size: 0.75rem;
   color: var(--sp-muted);
   margin-bottom: 6px;
 }
@@ -181,7 +181,7 @@
 .rk-detail-table {
   width: 100%;
   border-collapse: collapse;
-  font-size: 12px;
+  font-size: 0.75rem;
   background: var(--sp-card-bg);
   border: 1px solid var(--sp-border-subtle);
   border-radius: 8px;
@@ -190,7 +190,7 @@
 
 .rk-detail-table thead th {
   text-align: left;
-  font-size: 10px;
+  font-size: 0.625rem;
   font-weight: 600;
   color: var(--sp-muted);
   background: var(--sp-bg);
@@ -211,7 +211,7 @@
 .rk-empty {
   padding: 16px;
   color: var(--sp-muted);
-  font-size: 13px;
+  font-size: 0.8125rem;
 }
 
 .rk-footer {
@@ -220,12 +220,12 @@
   background: var(--sp-card-bg);
   border: 1px solid var(--sp-border);
   border-radius: 12px;
-  font-size: 13px;
+  font-size: 0.8125rem;
   color: var(--sp-text);
 }
 
 .rk-footer-title {
-  font-size: 13px;
+  font-size: 0.8125rem;
   font-weight: 700;
   margin-bottom: 6px;
 }
@@ -246,7 +246,7 @@
 }
 
 .rk-tournament-list li {
-  font-size: 12px;
+  font-size: 0.75rem;
   color: var(--sp-muted);
   margin: 2px 0;
 }
@@ -255,7 +255,7 @@
   margin-top: 16px;
   padding-top: 12px;
   border-top: 1px solid var(--sp-border-subtle);
-  font-size: 11px;
+  font-size: 0.6875rem;
   color: var(--sp-muted);
 }
 
@@ -263,7 +263,7 @@
   padding: 24px;
   text-align: center;
   color: var(--sp-muted);
-  font-size: 14px;
+  font-size: 0.875rem;
 }
 
 /* Landing page (renderRankingsLanding) — list of available bundles. */
@@ -281,7 +281,7 @@
 }
 .rk-landing-link {
   display: block;
-  font-size: 18px;
+  font-size: 1.125rem;
   font-weight: 600;
   color: var(--sp-link);
   text-decoration: none;
@@ -291,7 +291,7 @@
   text-decoration: underline;
 }
 .rk-landing-meta {
-  font-size: 13px;
+  font-size: 0.8125rem;
   color: var(--sp-muted);
 }
 
@@ -304,7 +304,7 @@
 }
 
 .rk-history-body {
-  font-size: 13px;
+  font-size: 0.8125rem;
   color: var(--sp-muted);
 }
 
@@ -329,7 +329,7 @@
 }
 
 .rk-history-spark-caption {
-  font-size: 12px;
+  font-size: 0.75rem;
   color: var(--sp-muted);
   font-variant-numeric: tabular-nums;
 }

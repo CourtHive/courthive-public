@@ -1,5 +1,5 @@
 :root {
-  font-family: Inter, system-ui, Avenir, Helvetica, Arial, sans-serif;
+  font-family: var(--sp-font-family);
   line-height: 1.5;
   font-weight: 400;
 
@@ -16,6 +16,21 @@
      courthive-components, so they follow the user's light/dark theme. */
   --chc-logo-glow: #646cffaa;
   --chc-logo-glow-alt: #3178c6aa;
+
+  /* The colour shadows are mixed from, at the strength each shadow needs. Black in every palette:
+     a shadow darkens whatever it falls on, light or dark. */
+  --chp-shade: #000;
+
+  /* Conference fingerprint bands: a diverging ordinal scale, hardest to easiest, with a grey middle
+     (design standards, section 4). Fixed across palettes, because the scale's meaning must not move,
+     so each band carries its own ink, measured against it: 8.24, 5.27, 4.88, 7.32 and 5.35 to 1. */
+  --chp-band-stretch: #1f4f8b;
+  --chp-band-up: #5b8fc9;
+  --chp-band-even: #68746d;
+  --chp-band-down: #d59b52;
+  --chp-band-anchor: #a8531f;
+  --chp-band-ink-light: #fff;
+  --chp-band-ink-dark: #14181f;
 }
 
 * {
@@ -29,6 +44,10 @@ input,
 select,
 textarea {
   font-family: inherit;
+}
+
+.chp-splash-link {
+  display: inline-block;
 }
 
 a {

@@ -1,17 +1,17 @@
 /**
- * Journey 33 — the schedule draws its cells in the layout its court count calls for
+ * Journey 33 — the schedule draws its cells in Cards, and the viewer may switch layout
  *
- * courthive-components has fixed cell layouts with larger type for a grid of few courts, and the
- * classic ruled cell for a grid of many. The public schedule takes the component's own default
- * (`defaultScheduleCellLayout`): Tiles up to ten courts, classic above.
+ * courthive-public draws every schedule in Cards, whatever its court count (CA, 2026-12-26). A switch above
+ * the grid offers Cards, Tiles and Draw, and the choice is kept on the device. The classic ruled table is
+ * not offered.
  *
- * Both sides of that rule are asserted, with one difference between the fixtures: the court count.
  * Verifies:
- *   - few courts: Tiles, one column per court and none left empty to pad the grid,
+ *   - few courts and many courts: Cards, one column per court and none left empty to pad the grid,
+ *   - the switch offers exactly Cards, Tiles and Draw, Cards pressed; each is a 44 x 44 px target,
+ *   - switching redraws the grid in that layout, and the choice survives a reload,
  *   - the Now strip is in the same layout, compact, and each of its cells sits over its court's column,
  *   - the sticky court headers stick directly under the strip, whatever height the strip came to,
- *   - many courts: the classic cell and its padded table, untouched,
- *   - a search hit is filled by the tile itself, and dark mode repaints the tile.
+ *   - a search hit is filled by the card itself, and dark mode repaints the card.
  */
 import { buildPublishedTournament, todayIsoDate } from '../helpers/fixtures';
 import { installApiMocks, gotoTournament } from '../helpers/routes';
@@ -29,6 +29,9 @@ const FEW_COURTS = 4;
 const MANY_COURTS = 12;
 const LAYOUT_CELL = '.spl-grid-cell--layout';
 const POPULATED = '.chp-schedule-cell[data-matchup-id]';
+const SWITCH = '.chp-layout-switch';
+const LAYOUT_ATTR = 'data-cell-layout';
+const PRESSED = 'aria-pressed';
 
 const box = async (locator: Locator) => {
   const bounds = await locator.boundingBox();
@@ -45,33 +48,62 @@ function scheduledParticipantName(fixture: PublicTournamentFixture): string {
 }
 
 test.describe('schedule cell layouts', () => {
-  test('a grid of few courts is drawn in Tiles, one column per court', async ({ page }) => {
+  for (const courtsCount of [FEW_COURTS, MANY_COURTS]) {
+    test(`a grid of ${courtsCount} courts is drawn in Cards, one column per court`, async ({ page }) => {
+      const fixture = buildPublishedTournament({ completeAllMatchUps: false, courtsCount, drawSize: 32 });
+      await installApiMocks(page, fixture);
+      await gotoTournament(page, fixture, SCHEDULE_ROUTE);
+
+      const grid = page.locator(sel.scheduleGrid);
+      await expect(grid.locator(WRAPPER)).toHaveAttribute(LAYOUT_ATTR, 'cards');
+      await expect.poll(() => grid.locator(POPULATED).count()).toBeGreaterThan(1);
+      await expect(grid.locator(`${POPULATED} > .spl-grid-cell--cards`)).toHaveCount(
+        await grid.locator(POPULATED).count(),
+      );
+      await expect(grid.locator('.chp-schedule-court-header')).toHaveCount(courtsCount);
+      await expect(grid.locator(`${POPULATED} > .spl-grid-cell:not(${LAYOUT_CELL})`)).toHaveCount(0);
+    });
+  }
+
+  test('the switch offers Cards, Tiles and Draw, and the choice is kept', async ({ page }) => {
     const fixture = buildPublishedTournament({ completeAllMatchUps: false, courtsCount: FEW_COURTS });
     await installApiMocks(page, fixture);
     await gotoTournament(page, fixture, SCHEDULE_ROUTE);
 
+    const options = page.locator(SWITCH).getByRole('button');
+    await expect(options).toHaveText(['Cards', 'Tiles', 'Draw']);
+    await expect(page.locator(SWITCH)).toHaveAttribute('aria-label', 'Layout');
+    await expect(options.filter({ hasText: 'Cards' })).toHaveAttribute(PRESSED, 'true');
+    for (const option of await options.all()) {
+      const bounds = await box(option);
+      expect(bounds.width, 'switch target width').toBeGreaterThanOrEqual(44);
+      expect(bounds.height, 'switch target height').toBeGreaterThanOrEqual(44);
+    }
+
     const grid = page.locator(sel.scheduleGrid);
-    await expect(grid.locator(WRAPPER)).toHaveAttribute('data-cell-layout', 'tiles');
-    await expect.poll(() => grid.locator(POPULATED).count()).toBeGreaterThan(1);
-    await expect(grid.locator(`${POPULATED} > .spl-grid-cell--tiles`)).toHaveCount(
-      await grid.locator(POPULATED).count(),
-    );
-    await expect(grid.locator('.chp-schedule-court-header')).toHaveCount(FEW_COURTS);
-    await expect(grid.locator('.chp-schedule-court-header--empty')).toHaveCount(0);
+    for (const [label, layout] of [
+      ['Tiles', 'tiles'],
+      ['Draw', 'draw'],
+    ]) {
+      await options.filter({ hasText: label }).click();
+      await expect(grid.locator(WRAPPER)).toHaveAttribute(LAYOUT_ATTR, layout);
+      await expect(options.filter({ hasText: label })).toHaveAttribute(PRESSED, 'true');
+      await expect(grid.locator(`${POPULATED} > .spl-grid-cell--${layout}`)).toHaveCount(
+        await grid.locator(POPULATED).count(),
+      );
+    }
+
+    await page.reload();
+    await expect(page.locator(sel.scheduleGrid).locator(WRAPPER)).toHaveAttribute(LAYOUT_ATTR, 'draw');
+    await expect(options.filter({ hasText: 'Draw' })).toHaveAttribute(PRESSED, 'true');
   });
 
-  test('a grid of many courts keeps the classic cell and its padded table', async ({ page }) => {
-    const fixture = buildPublishedTournament({ completeAllMatchUps: false, courtsCount: MANY_COURTS, drawSize: 32 });
+  test('a stored layout that is no longer offered opens in Cards', async ({ page }) => {
+    await page.addInitScript(() => localStorage.setItem('chp_schedule_cell_layout', 'classic'));
+    const fixture = buildPublishedTournament({ completeAllMatchUps: false, courtsCount: FEW_COURTS });
     await installApiMocks(page, fixture);
     await gotoTournament(page, fixture, SCHEDULE_ROUTE);
-
-    const grid = page.locator(sel.scheduleGrid);
-    await expect(grid.locator(WRAPPER)).toHaveAttribute('data-cell-layout', 'classic');
-    await expect(grid.locator(WRAPPER)).not.toHaveClass(/chp-schedule--fixed/);
-    // Control: the classic grid rendered real cells, so "no layout cells" is not an empty schedule.
-    await expect.poll(() => grid.locator(`${POPULATED} > .spl-grid-cell`).count()).toBeGreaterThan(1);
-    await expect(grid.locator(LAYOUT_CELL)).toHaveCount(0);
-    await expect(grid.locator('.chp-schedule-court-header--empty')).toHaveCount(1);
+    await expect(page.locator(sel.scheduleGrid).locator(WRAPPER)).toHaveAttribute(LAYOUT_ATTR, 'cards');
   });
 
   test('the Now strip uses the same layout, compact, with each cell over its court', async ({ page }) => {
@@ -99,9 +131,9 @@ test.describe('schedule cell layouts', () => {
 
     const stripCells = strip.locator('.spl-active-strip-cell');
     await expect(stripCells).toHaveCount(FEW_COURTS);
-    const stripTiles = strip.locator('.spl-grid-cell--tiles');
-    await expect.poll(() => stripTiles.count()).toBeGreaterThan(0);
-    await expect(strip.locator('.spl-grid-cell--tiles.spl-grid-cell--compact')).toHaveCount(await stripTiles.count());
+    const stripCards = strip.locator('.spl-grid-cell--cards');
+    await expect.poll(() => stripCards.count()).toBeGreaterThan(0);
+    await expect(strip.locator('.spl-grid-cell--cards.spl-grid-cell--compact')).toHaveCount(await stripCards.count());
     // Compact drops the status line: the strip's own pill says it.
     await expect(strip.locator('.spl-gc-foot')).toHaveCount(0);
 
@@ -121,7 +153,7 @@ test.describe('schedule cell layouts', () => {
       .toBe(`${stripHeight}px`);
   });
 
-  test('a search hit is filled by the tile, and the rest are dimmed', async ({ page }) => {
+  test('a search hit is filled by the card, and the rest are dimmed', async ({ page }) => {
     const fixture = buildPublishedTournament({ completeAllMatchUps: false, courtsCount: FEW_COURTS });
     await installApiMocks(page, fixture);
     await gotoTournament(page, fixture, SCHEDULE_ROUTE);
@@ -139,20 +171,20 @@ test.describe('schedule cell layouts', () => {
     const hit = grid.locator('.chp-schedule-cell--match > .spl-cell--search-match');
     await expect(hit).toHaveCount(1);
     await expect.poll(() => hit.evaluate((el) => getComputedStyle(el).backgroundColor)).not.toBe(plain);
-    // The fill is the highlight; the wrapper's classic outline is not drawn around it as well.
+    // The fill is the highlight; no outline is drawn around it as well.
     await expect(grid.locator('.chp-schedule-cell--match')).toHaveCSS('outline-style', 'none');
     await expect.poll(() => grid.locator('.chp-schedule-cell--dimmed').count()).toBeGreaterThan(0);
   });
 
-  test('dark mode repaints the tiles and keeps their text legible', async ({ page }) => {
+  test('dark mode repaints the cards and keeps their text legible', async ({ page }) => {
     const fixture = buildPublishedTournament({ completeAllMatchUps: false, courtsCount: FEW_COURTS });
     await installApiMocks(page, fixture);
     await gotoTournament(page, fixture, SCHEDULE_ROUTE);
 
-    const tile = page.locator(`${sel.scheduleGrid} ${LAYOUT_CELL}`).first();
-    await expect(tile).toBeVisible();
+    const card = page.locator(`${sel.scheduleGrid} ${LAYOUT_CELL}`).first();
+    await expect(card).toBeVisible();
     const paint = () =>
-      tile.evaluate((el) => {
+      card.evaluate((el) => {
         const name = el.querySelector('.spl-gc-name') ?? el;
         return { surface: getComputedStyle(el).backgroundColor, text: getComputedStyle(name).color };
       });

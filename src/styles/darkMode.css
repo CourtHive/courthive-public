@@ -90,7 +90,7 @@
   border: 1px solid var(--chc-border-primary);
   border-radius: 4px;
   background: var(--chc-dropdown-bg);
-  box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
+  box-shadow: 0 4px 8px color-mix(in srgb, var(--chp-shade) 10%, transparent);
   overflow: hidden;
 }
 

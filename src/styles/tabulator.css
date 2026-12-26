@@ -1,7 +1,7 @@
 .tabulator {
   position: relative;
   border: 1px solid var(--chc-border-primary);
-  font-size: 16px;
+  font-size: 1rem;
   text-align: left;
   overflow: hidden;
   -webkit-transform: translateZ(0);
@@ -364,7 +364,7 @@
   padding: 10px;
   color: var(--chc-text-muted);
   font-weight: bold;
-  font-size: 20px;
+  font-size: 1.25rem;
   white-space: normal;
 }
 
@@ -530,7 +530,7 @@
   border-radius: 10px;
   background: var(--chc-modal-bg);
   font-weight: bold;
-  font-size: 16px;
+  font-size: 1rem;
 }
 
 .tabulator .tabulator-alert .tabulator-alert-msg.tabulator-alert-state-msg {
@@ -614,7 +614,7 @@
 }
 
 .tabulator-row .tabulator-responsive-collapse table {
-  font-size: 16px;
+  font-size: 1rem;
 }
 
 .tabulator-row .tabulator-responsive-collapse table tr td {
@@ -905,8 +905,8 @@
   box-sizing: border-box;
   background: transparent;
   border: 1px solid var(--chc-border-primary);
-  box-shadow: 0 0 5px 0 rgba(0, 0, 0, 0.2);
-  font-size: 16px;
+  box-shadow: 0 0 5px 0 color-mix(in srgb, var(--chp-shade) 20%, transparent);
+  font-size: 1rem;
   overflow-y: auto;
   -webkit-overflow-scrolling: touch;
   z-index: 10000;
@@ -922,7 +922,7 @@
   padding: 3px 5px;
   border-radius: 2px;
   box-shadow: none;
-  font-size: 12px;
+  font-size: 0.75rem;
   pointer-events: none;
 }
 
@@ -967,7 +967,7 @@
 
 .tabulator-edit-list {
   max-height: 200px;
-  font-size: 16px;
+  font-size: 1rem;
   overflow-y: auto;
   -webkit-overflow-scrolling: touch;
 }
@@ -1123,32 +1123,32 @@ body.tabulator-print-fullscreen-hide > *:not(.tabulator-print-fullscreen) {
   margin-top: -9px;
   margin-right: 5px;
   border-bottom-left-radius: 1px;
-  border-left: 2px solid #aaa;
-  border-bottom: 2px solid #aaa;
+  border-left: 2px solid var(--chc-border-strong);
+  border-bottom: 2px solid var(--chc-border-strong);
 }
 
 .tabulator-print-table .tabulator-print-table-group {
   box-sizing: border-box;
-  border-bottom: 1px solid #999;
-  border-right: 1px solid #aaa;
-  border-top: 1px solid #999;
+  border-bottom: 1px solid var(--chc-border-strong);
+  border-right: 1px solid var(--chc-border-strong);
+  border-top: 1px solid var(--chc-border-strong);
   padding: 5px;
   padding-left: 10px;
-  background: #ccc;
+  background: var(--chc-bg-tertiary);
   font-weight: bold;
   min-width: 100%;
 }
 
 .tabulator-print-table .tabulator-print-table-group:hover {
   cursor: pointer;
-  background-color: rgba(0, 0, 0, 0.1);
+  background-color: color-mix(in srgb, var(--chp-shade) 10%, transparent);
 }
 
 .tabulator-print-table .tabulator-print-table-group.tabulator-group-visible .tabulator-arrow {
   margin-right: 10px;
   border-left: 6px solid transparent;
   border-right: 6px solid transparent;
-  border-top: 6px solid #363636;
+  border-top: 6px solid var(--chc-text-primary);
   border-bottom: 0;
 }
 
@@ -1184,13 +1184,13 @@ body.tabulator-print-fullscreen-hide > *:not(.tabulator-print-fullscreen) {
   border-top: 6px solid transparent;
   border-bottom: 6px solid transparent;
   border-right: 0;
-  border-left: 6px solid #363636;
+  border-left: 6px solid var(--chc-text-primary);
   vertical-align: middle;
 }
 
 .tabulator-print-table .tabulator-print-table-group span {
   margin-left: 10px;
-  color: #d00;
+  color: var(--chc-status-error);
 }
 
 .tabulator-print-table .tabulator-data-tree-control {
@@ -1201,15 +1201,15 @@ body.tabulator-print-fullscreen-hide > *:not(.tabulator-print-fullscreen) {
   height: 11px;
   width: 11px;
   margin-right: 5px;
-  border: 1px solid #363636;
+  border: 1px solid var(--chc-text-primary);
   border-radius: 2px;
-  background: rgba(0, 0, 0, 0.1);
+  background: color-mix(in srgb, var(--chp-shade) 10%, transparent);
   overflow: hidden;
 }
 
 .tabulator-print-table .tabulator-data-tree-control:hover {
   cursor: pointer;
-  background: rgba(0, 0, 0, 0.2);
+  background: color-mix(in srgb, var(--chp-shade) 20%, transparent);
 }
 
 .tabulator-print-table .tabulator-data-tree-control .tabulator-data-tree-control-collapse {
@@ -1227,7 +1227,7 @@ body.tabulator-print-fullscreen-hide > *:not(.tabulator-print-fullscreen) {
   top: 3px;
   height: 1px;
   width: 7px;
-  background: #363636;
+  background: var(--chc-text-primary);
 }
 
 .tabulator-print-table .tabulator-data-tree-control .tabulator-data-tree-control-expand {
@@ -1235,7 +1235,7 @@ body.tabulator-print-fullscreen-hide > *:not(.tabulator-print-fullscreen) {
   position: relative;
   height: 7px;
   width: 1px;
-  background: #363636;
+  background: var(--chc-text-primary);
 }
 
 .tabulator-print-table .tabulator-data-tree-control .tabulator-data-tree-control-expand:after {
@@ -1245,7 +1245,7 @@ body.tabulator-print-fullscreen-hide > *:not(.tabulator-print-fullscreen) {
   top: 3px;
   height: 1px;
   width: 7px;
-  background: #363636;
+  background: var(--chc-text-primary);
 }
 
 .tabulator {
@@ -1320,7 +1320,7 @@ body.tabulator-print-fullscreen-hide > *:not(.tabulator-print-fullscreen) {
   margin: 0 0.1875em;
   padding: calc(0.375em - 1px) 0.75em;
   border: 1px solid var(--chc-border-secondary);
-  font-size: 16px;
+  font-size: 1rem;
 }
 
 .tabulator .tabulator-footer .tabulator-page.active {
@@ -1393,10 +1393,10 @@ body.tabulator-print-fullscreen-hide > *:not(.tabulator-print-fullscreen) {
 
 .tabulator-print-table .tabulator-print-table-group {
   box-sizing: border-box;
-  border-bottom: 1px solid #999;
+  border-bottom: 1px solid var(--chc-border-strong);
   border-right: none;
-  border-top: 1px solid #999;
-  color: #363636;
+  border-top: 1px solid var(--chc-border-strong);
+  color: var(--chc-text-primary);
 }
 
 .tabulator-popup-container {
