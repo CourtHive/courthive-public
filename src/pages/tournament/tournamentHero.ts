@@ -1,10 +1,12 @@
 import { TOURNAMENT_LOGO, TOURNAMENT_TITLE_BLOCK } from 'src/common/constants/elementConstants';
+import { todayIso } from 'src/components/tables/scheduleTable/scheduleGridState';
 import { heroPlayingDayItems } from './helpers/playingDays';
 import { dateString } from './helpers/dateString';
 import type { Translate } from 'src/i18n/i18n';
 import './tournament-hero.css';
 
 export type HeroVariant = 'banner' | 'mark';
+export type HeroStatus = 'upcoming' | 'live' | 'finished';
 
 /**
  * Aspect ratio alone does not separate a poster from a logo: the live Battle
@@ -70,25 +72,67 @@ export function heroMetaItems(tournamentInfo: any, t: Translate): string[] {
   return items;
 }
 
+/**
+ * Where the tournament stands against today's date, read from its calendar days: before the first day it is
+ * upcoming, on any of its days it is in progress, after the last it is finished. Compared as "YYYY-MM-DD"
+ * strings, never through `Date`, so a viewer west of UTC does not see the day before (see `dateString`).
+ * `today` is the viewer's own calendar day, as the schedule's Now strip uses.
+ */
+export function heroStatus(tournamentInfo: any, today: string = todayIso()): HeroStatus | undefined {
+  const day = (value?: string) => (/^\d{4}-\d{2}-\d{2}/.exec(String(value ?? '')) ?? [])[0];
+  const start = day(tournamentInfo?.startDate);
+  const end = day(tournamentInfo?.endDate) ?? start;
+  if (!start || !end) return undefined;
+  if (today < start) return 'upcoming';
+  if (today > end) return 'finished';
+  return 'live';
+}
+
+/**
+ * The line above the title: where the tournament stands, and the organisation that runs it when that adds
+ * something. The status is a word, with a dot that is decoration only (design standards, section 4).
+ */
+function buildKicker(tournamentInfo: any, t: Translate): HTMLElement | undefined {
+  const status = heroStatus(tournamentInfo);
+  const organisationName = tournamentInfo?.parentOrganisation?.organisationName;
+  const showOrganisation = shouldShowEyebrow(organisationName, tournamentInfo?.tournamentName);
+  if (!status && !showOrganisation) return undefined;
+
+  const kicker = document.createElement('div');
+  kicker.className = 'chp-hero__kicker';
+  if (status) {
+    const pill = document.createElement('span');
+    pill.className = 'chp-hero__status';
+    pill.dataset.status = status;
+    const dot = document.createElement('span');
+    dot.className = 'chp-hero__status-dot';
+    dot.setAttribute('aria-hidden', 'true');
+    pill.append(dot, t(`hero.status.${status}`));
+    kicker.appendChild(pill);
+  }
+  if (showOrganisation) {
+    const eyebrow = document.createElement('p');
+    eyebrow.className = 'chp-hero__eyebrow';
+    eyebrow.textContent = organisationName;
+    kicker.appendChild(eyebrow);
+  }
+  return kicker;
+}
+
 function buildIdentity(tournamentInfo: any, t: Translate, locale?: string): HTMLElement {
   const identity = document.createElement('div');
   identity.className = 'chp-hero__identity';
 
-  const organisationName = tournamentInfo?.parentOrganisation?.organisationName;
   const tournamentName = tournamentInfo?.tournamentName;
-
-  if (shouldShowEyebrow(organisationName, tournamentName)) {
-    const eyebrow = document.createElement('p');
-    eyebrow.className = 'chp-hero__eyebrow';
-    eyebrow.textContent = organisationName;
-    identity.appendChild(eyebrow);
-  }
+  const kicker = buildKicker(tournamentInfo, t);
+  if (kicker) identity.appendChild(kicker);
 
   const title = document.createElement('h1');
   title.className = 'chp-hero__title';
   title.textContent = tournamentName ?? '';
   identity.appendChild(title);
 
+  // Each fact is its own chip, so a wrapped line never starts with a separator.
   const metaItems = heroMetaItems(tournamentInfo, t);
   if (metaItems.length) {
     const meta = document.createElement('ul');
@@ -177,7 +221,7 @@ export function buildTournamentHero({
       const { naturalWidth, naturalHeight } = img;
       if (naturalWidth && naturalHeight) {
         // Cap the banner at its intrinsic width so a narrow poster is never
-        // upscaled to fill a 1344px container.
+        // upscaled to fill a wide page.
         art.style.setProperty('--chp-hero-art-width', `${naturalWidth}px`);
         applyVariant(heroVariantForArtwork(naturalWidth, naturalHeight));
       }

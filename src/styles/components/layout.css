@@ -3,11 +3,16 @@
  * All themed via --chc-* custom properties from courthive-components.
  */
 
+/* ── Page gutter ───────────────────────────────────────────── */
+/* One fluid inset from the window edge, shared by the navbar's items, the tournament hero, its tabs and every
+   tab's content, so they all start on the same left edge. 1rem on a phone, growing with the window to 2.5rem.
+   There is no centred column: a schedule with 19 courts or a 128 draw has the window to use (CA, 2026-12-26). */
+:root {
+  --chp-gutter: clamp(1rem, 3vw, 2.5rem);
+}
+
 /* ── Navbar ────────────────────────────────────────────────── */
-/* The bar is a full-bleed surface; `.navbar-inner` carries `.container` so the
-   items inside line up with the hero and tabs rather than hugging the window
-   edge. The bottom border gives the bleed an edge instead of leaving it
-   floating over the content. */
+/* A full-bleed bar; its items sit on the page gutter. The bottom border gives the bar an edge. */
 .navbar {
   display: flex;
   align-items: center;
@@ -24,10 +29,10 @@
   display: flex;
   align-items: center;
   justify-content: space-between;
+  box-sizing: border-box;
+  width: 100%;
   min-height: 3.25rem;
-  /* Matches the hero's horizontal padding, so a nav item and the tournament
-     title share a left edge. */
-  padding: 0 1.5rem;
+  padding-inline: var(--chp-gutter);
 }
 .navbar-brand {
   display: flex;
@@ -94,58 +99,18 @@
    `pages/tournament/tournament-hero.css`. */
 
 /* ── Section ───────────────────────────────────────────────── */
+/* A tab's content. Its sides are the page gutter; the tabs above already separate it from the hero, so the
+   top needs only a breath. */
 .section {
-  padding: 3rem 1.5rem;
-}
-.section.is-fluid {
-  max-width: none;
-}
-/* A bracket with more rounds than the container fits widens its section past the container, centred, by what
-   those rounds need (`--chp-bracket-rounds`, set by services/bracketWidth.ts), up to the viewport less a gutter.
-   With no rounds recorded the width resolves to 100%: the section stays the container's width. The round pitch
-   is an estimate of a column's unsqueezed width plus its gap; what the bracket still overflows at that width is
-   measured and added to it (`--chp-bracket-overflow`). 3rem is the section's own side padding. Below 769px the mobile bracket
-   layouts own the width instead. */
-@media screen and (min-width: 769px) {
-  .section.is-fluid {
-    --chp-round-pitch: 17.25rem;
-    --chp-section-width: clamp(
-      100%,
-      max(100%, var(--chp-bracket-rounds, 0) * var(--chp-round-pitch) + 3rem) + var(--chp-bracket-overflow, 0px),
-      100vw - 2rem
-    );
-    width: var(--chp-section-width);
-    margin-inline: calc((100% - var(--chp-section-width)) / 2);
-  }
+  padding: 1.25rem var(--chp-gutter) 3rem;
 }
 
-/* ── Container ─────────────────────────────────────────────── */
-.container {
-  flex-grow: 1;
-  margin: 0 auto;
+/* ── Shell ─────────────────────────────────────────────────── */
+/* The tournament page: the window's width, no maximum. Each part sets its own gutter, so a divider (the tabs'
+   rule) can run the full width while its contents sit on the gutter. */
+.chp-shell {
   position: relative;
   width: 100%;
-}
-@media screen and (min-width: 1024px) {
-  .container {
-    max-width: 960px;
-  }
-}
-@media screen and (min-width: 1216px) {
-  .container {
-    max-width: 1152px;
-  }
-}
-@media screen and (min-width: 1408px) {
-  .container {
-    max-width: 1344px;
-  }
-}
-/* Track the hero's narrow-viewport padding so the alignment holds on mobile. */
-@media screen and (max-width: 720px) {
-  .navbar-inner {
-    padding: 0 1rem;
-  }
 }
 
 /* ── Box ───────────────────────────────────────────────────── */
@@ -166,70 +131,86 @@
 }
 
 /* ── Tabs ──────────────────────────────────────────────────── */
+/* Sticky at the top of the window, so the tabs stay in reach down a long schedule or draw, over the page
+   colour so content scrolls under them cleanly. The rule beneath runs the full width; the tabs start on the
+   gutter. The strip scrolls sideways on a narrow phone rather than wrapping. */
 .tabs {
-  -webkit-overflow-scrolling: touch;
-  align-items: stretch;
+  position: sticky;
+  top: 0;
+  z-index: 20;
   display: flex;
-  font-size: 1rem;
-  justify-content: space-between;
-  overflow: hidden;
   overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
+  scrollbar-width: none;
   white-space: nowrap;
-}
-/* The `is-centered` modifier the tab strip used to carry is gone: a centred
-   strip was the only element on the entry page not sitting on the container
-   grid, once the navbar was aligned to it. Padding lives on the `ul` rather
-   than on `.tabs`, which is the `overflow-x: auto` scroll container where
-   trailing padding is unreliable — and the `ul`'s bottom border keeps spanning
-   the full width as the divider beneath the strip. */
-.tabs ul {
-  align-items: center;
+  background: var(--chc-bg-primary);
   border-bottom: 1px solid var(--chc-border-primary);
-  display: flex;
-  flex-grow: 1;
-  flex-shrink: 0;
-  justify-content: flex-start;
-  list-style: none;
-  margin: 0;
-  /* Matches the hero's horizontal padding. */
-  padding: 0 1.5rem;
 }
-/* Must follow `.tabs ul` above, not sit with the other narrow-viewport rules
-   earlier in the file: at equal specificity the later declaration wins, and
-   the base rule would have overridden this one. */
-@media screen and (max-width: 720px) {
-  .tabs ul {
-    padding: 0 1rem;
-  }
+.tabs::-webkit-scrollbar {
+  display: none;
+}
+/* Padding on the `ul`, not on `.tabs`: trailing padding in an `overflow-x: auto` box is unreliable. The start
+   is the gutter less a tab's own padding, so the first tab's word sits on the gutter, as the title does, while
+   the button keeps its full 44px target (design standards, section 8). */
+.tabs ul {
+  --chp-tab-pad: 0.875rem;
+  display: flex;
+  flex-shrink: 0;
+  align-items: stretch;
+  gap: 0.25rem;
+  margin: 0;
+  padding: 0 var(--chp-gutter) 0 max(0px, var(--chp-gutter) - var(--chp-tab-pad));
+  list-style: none;
 }
 .tabs li {
   display: block;
 }
+/* 44px tall at least (design standards, section 8). */
 .tabs li button {
+  position: relative;
+  display: flex;
   align-items: center;
+  min-height: 3rem;
+  padding: 0 var(--chp-tab-pad);
   background: transparent;
   border: 0;
-  border-bottom: 2px solid transparent;
-  color: var(--chc-text-primary);
-  display: flex;
+  color: var(--chc-text-secondary);
   font: inherit;
-  justify-content: center;
-  margin-bottom: -1px;
-  min-height: 2.75rem;
-  padding: 0.5em 1em;
+  font-size: 0.95rem;
+  font-weight: 500;
   cursor: pointer;
 }
+/* The current tab's line: drawn inside the button, flush with the strip's rule, and inset by the button's
+   padding so it underlines the word. */
+.tabs li button::after {
+  content: '';
+  position: absolute;
+  right: var(--chp-tab-pad);
+  bottom: -1px;
+  left: var(--chp-tab-pad);
+  height: 3px;
+  border-radius: 3px 3px 0 0;
+  background: transparent;
+}
 .tabs li button:hover {
-  border-bottom-color: var(--chc-text-primary);
+  color: var(--chc-text-primary);
+}
+.tabs li button:hover::after {
+  background: var(--chc-border-strong);
 }
 .tabs li button:focus-visible {
   outline: 2px solid var(--chc-border-focus);
   outline-offset: -2px;
+  border-radius: 4px;
 }
-/* The current tab: a line and a heavier weight, so colour is not its only sign (design standards, section 4). */
+/* The current tab: a line, the primary text colour and a heavier weight, so colour is not its only sign
+   (design standards, section 4). */
 .tabs li button[aria-current='page'] {
-  border-bottom-color: var(--chc-border-focus);
-  font-weight: 600;
+  color: var(--chc-text-primary);
+  font-weight: 650;
+}
+.tabs li button[aria-current='page']::after {
+  background: var(--chc-border-focus);
 }
 
 /* ── Buttons ───────────────────────────────────────────────── */

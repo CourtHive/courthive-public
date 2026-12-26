@@ -4,8 +4,10 @@ import { getTabContentId, getTabId } from './helpers/tabIds';
 import { t } from 'src/i18n/i18n';
 
 export const tournamentFramework = () => {
+  // The page runs the width of the window, inset by one fluid gutter that the navbar, hero, tabs and every
+  // tab's content share (layout.css, `--chp-gutter`). There is no centred column to grow past.
   const container = document.createElement('div');
-  container.className = 'container';
+  container.className = 'chp-shell';
 
   // Stable mount point only. The identity band itself is data-driven and is
   // built by `buildTournamentHero` once tournamentInfo resolves, because its
@@ -31,8 +33,7 @@ export const tournamentFramework = () => {
     sections.appendChild(section);
   });
 
-  // Left-aligned, not centred: the tabs share the container edge with the hero
-  // and the navbar. See the padding on `.tabs ul` in layout.css.
+  // Left-aligned on the shared gutter, and sticky, so the tabs stay in reach on a long schedule or draw.
   tabs.className = 'tabs';
   const ul = document.createElement('ul');
   tabNames.forEach((tabName) => {
