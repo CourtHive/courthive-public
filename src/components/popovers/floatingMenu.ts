@@ -44,7 +44,7 @@ function ensureStyles(): void {
       border-radius: 0.5rem;
       background: var(--chc-bg-elevated);
       border: 1px solid var(--chc-border-primary);
-      box-shadow: 0 0.5rem 1.5rem rgba(0, 0, 0, 0.18);
+      box-shadow: 0 0.5rem 1.5rem color-mix(in srgb, var(--chp-shade) 18%, transparent);
       color: var(--chc-text-primary);
     }
     .${MENU_CLASS} .menu-list { list-style: none; margin: 0; padding: 0; }
