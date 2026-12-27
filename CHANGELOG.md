@@ -1,5 +1,13 @@
 # Changelog
 
+## [2.3.1](https://github.com/CourtHive/courthive-public/compare/v2.3.0...v2.3.1) (2026-12-27)
+
+
+### Bug Fixes
+
+* **deps:** update competition-factory to 8.8.0 ([#901](https://github.com/CourtHive/courthive-public/issues/901)) ([eddf0ae](https://github.com/CourtHive/courthive-public/commit/eddf0ae4afe2ad7f98649d5653a144d7e0cfef74))
+* **deps:** update courthive-components to 8.6.4 ([#902](https://github.com/CourtHive/courthive-public/issues/902)) ([52da91a](https://github.com/CourtHive/courthive-public/commit/52da91ada6ad40efd4372dce6334e15e3159e00c))
+
 ## [2.3.0](https://github.com/CourtHive/courthive-public/compare/v2.2.2...v2.3.0) (2026-12-26)
 
 
